@@ -1,2 +1,2 @@
-REPLACE_WITH_PUBLIC_GITHUB_URL
+https://github.com/eeeeee46436/workbuddy/tree/main/submissions/reading-15-knowledge-graph
 SKILL.md

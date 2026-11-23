@@ -1,4 +1,8 @@
-# product-arena-skills
+# workbuddy — product-arena skills
+
+Ten agent skills submitted to the Bohrium product-arena challenges. Each one lives
+in its own directory under `submissions/`, and the platform submission for each
+challenge points back here through that directory's `GITHUB_URL.txt`.
 
 Ten agent skills built for the Bohrium product-arena challenges. Each directory is
 one self-contained submission: a `SKILL.md` that tells an agent when and how to
@@ -22,7 +26,7 @@ fixing a defect in it fixes all ten at once.
 | `writing-04-citation-management` | 写作03 | Reconcile in-text citations with bibliography entries and convert between GB/T 7714 and APA |
 | `writing-08-intro-related-work` | 写作04 | Audit an introduction: background chain, grouped related work, gaps, contribution support |
 | `writing-09-methods-chapter` | 写作05 | Turn a methods section into executable steps and a parameter table, and audit reproducibility |
-| `writing-13-latex-build` | 写作07 | Audit a LaTeX project and triage compile logs down to the first real cause |
+| `writing-13-latex-build` | 写作13 | Audit a LaTeX project and triage compile logs down to the first real cause |
 
 ## Design rules the whole series follows
 

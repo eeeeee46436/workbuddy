@@ -4,9 +4,9 @@ Ten agent skills submitted to the Bohrium product-arena challenges. Each one liv
 in its own directory under `submissions/`, and the platform submission for each
 challenge points back here through that directory's `GITHUB_URL.txt`.
 
-Ten agent skills built for the Bohrium product-arena challenges. Each directory is
-one self-contained submission: a `SKILL.md` that tells an agent when and how to
-call it, a runnable entrypoint, and the ARM bundle metadata the platform validates.
+Each directory is one self-contained submission: a `SKILL.md` that tells an agent
+when and how to call it, a runnable entrypoint, and the ARM bundle metadata the
+platform validates.
 
 Every skill shares one runtime (`src/common/`) and differs only in `src/domain.py`,
 which is where the challenge's actual method lives. That split is deliberate: the

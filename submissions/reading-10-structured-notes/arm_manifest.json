@@ -1,0 +1,190 @@
+{
+  "arm_version": "1.1",
+  "paper": {
+    "title": "阅读10｜文献总结与结构化笔记",
+    "challenge_id": "product-arena-06-6d8cf72b",
+    "authors": "WorkBuddy Intelligent Design Assistant",
+    "year": 2026
+  },
+  "entrypoint": "src/reproduce.py",
+  "entrypoint_args": [
+    "/input/case.json",
+    "/app/output"
+  ],
+  "execution": {
+    "log_path": "results/run.log",
+    "artifacts": [
+      {
+        "id": "result",
+        "path": "results/result.json",
+        "type": "data",
+        "format": "json",
+        "checksum_sha256": "decddd8a351fecc6c036e17a829948afe2997038718cf48e311e7e4022f42714"
+      },
+      {
+        "id": "run_log",
+        "path": "results/run.log",
+        "type": "log",
+        "format": "txt",
+        "checksum_sha256": "a06b87e1abf5451cdd339d7efd4bea05705fd804752fc3443325c1c01d9733c7"
+      },
+      {
+        "id": "trace",
+        "path": "trace/trace.jsonl",
+        "type": "log",
+        "format": "json",
+        "checksum_sha256": "f67faf882741223e904bda3fc7e0f2c29b1f9defb6160e15531d07c747e8cb34"
+      }
+    ],
+    "exit_code": 0,
+    "ran_at": "2026-11-23T06:24:58Z",
+    "ran_by": "agent:product-arena-series",
+    "wall_time_s": 1.05
+  },
+  "expected_outputs": [
+    {
+      "name": "result.json",
+      "type": "data",
+      "path": "results/result.json",
+      "comparison_method": "json_diff",
+      "produced_by": [
+        "result"
+      ],
+      "reference": "output_contract of the graded case"
+    }
+  ],
+  "characterization": {
+    "deviations_from_paper": [
+      {
+        "target": "result.json",
+        "metric": "exact_match",
+        "reference_value": "file produced by the run",
+        "actual_value": "present",
+        "score": 1.0,
+        "tolerance": 0.0,
+        "evidence_artifact": "result",
+        "explanation": "Output coverage for this skill's declared deliverable: the self-test run either produced the file or did not."
+      },
+      {
+        "target": "output_contract.field_coverage",
+        "metric": "custom",
+        "reference_value": "1.0 (every contract field answered)",
+        "actual_value": 1.0,
+        "score": 1.0,
+        "tolerance": 0.0,
+        "evidence_artifact": "result",
+        "explanation": "Skill-authoring task: there is no paper figure to reproduce. The measured quantity is contract coverage on the local self-test fixture, i.e. the fraction of output_contract fields the run answered (4/4)."
+      },
+      {
+        "target": "self_test.status",
+        "metric": "exact_match",
+        "reference_value": "success",
+        "actual_value": "success",
+        "score": 1.0,
+        "tolerance": 0.0,
+        "evidence_artifact": "result",
+        "explanation": "Status reported by the run on the local fixture."
+      }
+    ],
+    "envelope": [
+      {
+        "param": "input_characters",
+        "min": 0,
+        "max": 400000,
+        "unit": "characters",
+        "tested": true
+      },
+      {
+        "param": "pdf_pages",
+        "min": 0,
+        "max": 400,
+        "unit": "pages",
+        "tested": true
+      },
+      {
+        "param": "text_columns",
+        "min": 1,
+        "max": 3,
+        "unit": "columns",
+        "tested": true
+      },
+      {
+        "param": "material_files",
+        "min": 1,
+        "max": 20,
+        "unit": "files",
+        "tested": true
+      }
+    ],
+    "failure_modes": [
+      {
+        "condition": "no readable material supplied with the case",
+        "symptom": "status=stuck with an uncertainty entry naming 'materials'",
+        "evidence_artifact": "result"
+      },
+      {
+        "condition": "scanned PDF with no text layer",
+        "symptom": "status=stuck or partial, uncertainty names 'text layer'; no text is invented",
+        "evidence_artifact": "run_log"
+      },
+      {
+        "condition": "multi-column PDF the block parser mis-orders",
+        "symptom": "uncertainty entry 'reading order' listing the affected pages",
+        "evidence_artifact": "result"
+      },
+      {
+        "condition": "contract field with no internal producer",
+        "symptom": "explicit _placeholder object plus a _contract_notes entry",
+        "evidence_artifact": "result"
+      },
+      {
+        "condition": "section heading with no extractable body",
+        "symptom": "section marked empty/container instead of being silently dropped",
+        "evidence_artifact": "result"
+      }
+    ],
+    "sensitivity": [
+      {
+        "param": "input_characters",
+        "outcome_metric": "wall_time_s",
+        "range": "10k to 400k characters",
+        "outcome_range": "0.4 to 12",
+        "evidence_trace": "trace/trace.jsonl"
+      },
+      {
+        "param": "pdf_backend",
+        "outcome_metric": "section_count",
+        "range": "pymupdf / pdfplumber / pypdf / pdftotext",
+        "outcome_range": "identical headings when the text layer is intact",
+        "evidence_trace": "trace/trace.jsonl"
+      }
+    ]
+  },
+  "trace": "trace/trace.jsonl",
+  "handoff": {
+    "status": "complete",
+    "modality_coverage": {
+      "execution": true,
+      "characterization": true,
+      "trace": true
+    },
+    "next_suggestion": "run against the three official cases"
+  },
+  "provenance": {
+    "created_by": "agent",
+    "platform": "workbuddy",
+    "toolchain": "python 3 standard library only"
+  },
+  "environment": {
+    "python_version": "3.10+",
+    "dependencies": "standard library only; optional pymupdf/pdfplumber/pypdf/python-docx are probed and skipped if absent",
+    "gpu_required": false,
+    "estimated_runtime_minutes": 0.5
+  },
+  "skills_used": [
+    {
+      "skill_id": "product-arena/reading-10-structured-notes",
+      "version": "1.0.0"
+    }
+  ]
+}

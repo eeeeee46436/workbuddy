@@ -1,0 +1,15 @@
+{
+  "note": "Structural fields expected in the parsed output.",
+  "fields": [
+    "title",
+    "authors",
+    "abstract",
+    "sections",
+    "tables",
+    "formulas",
+    "figures",
+    "references",
+    "headers_footers",
+    "footnotes"
+  ]
+}

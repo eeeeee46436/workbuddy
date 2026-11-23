@@ -1,0 +1,6 @@
+[14:24:59] skill=product-arena-skill case_id=case-local-smoke-001
+[14:24:59] contract fields: result, evidence, status, uncertainty
+[14:24:59] backends: pypdf, python_docx
+[14:24:59] building structured notes for paper.md
+[14:24:59] sections=12 kp=27 elements=5/5
+[14:24:59] status=success -> C:\Users\29184\WorkBuddy\2026-11-22-21-16-03\_build\_evidence\reading-10-structured-notes\result.json

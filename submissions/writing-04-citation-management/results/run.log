@@ -1,0 +1,6 @@
+[14:25:04] skill=product-arena-skill case_id=case-local-smoke-001
+[14:25:04] contract fields: result, evidence, status, uncertainty
+[14:25:04] backends: pypdf, python_docx
+[14:25:04] citation audit on paper.md
+[14:25:04] parsed 2 entries (style=unknown), 2 in-text markers
+[14:25:04] status=success -> C:\Users\29184\WorkBuddy\2026-11-22-21-16-03\_build\_evidence\writing-04-citation-management\result.json

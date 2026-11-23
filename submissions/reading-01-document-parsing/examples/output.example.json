@@ -1,0 +1,25 @@
+{
+  "case_id": "example-08",
+  "status": {
+    "_example": "illustrative value for status"
+  },
+  "_example_notice": "Illustrative shape only, not a result for any official case.",
+  "outline": {
+    "_example": "illustrative value for outline"
+  },
+  "tables": {
+    "_example": "illustrative value for tables"
+  },
+  "formulas": {
+    "_example": "illustrative value for formulas"
+  },
+  "text": {
+    "_example": "illustrative value for text"
+  },
+  "evidence": {
+    "_example": "illustrative value for evidence"
+  },
+  "uncertainty": {
+    "_example": "illustrative value for uncertainty"
+  }
+}

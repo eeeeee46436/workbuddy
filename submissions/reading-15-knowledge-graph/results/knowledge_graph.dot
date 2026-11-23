@@ -1,0 +1,37 @@
+digraph literature {
+  rankdir=LR;
+  node [shape=box, fontsize=10];
+  "ent-res-580127218f52" [label="John Smith\n(researcher)"];
+  "ent-res-9512ea2e2d30" [label="Maria Garcia\n(researcher)"];
+  "ent-met-8af35532afca" [label="drift\n(metric)"];
+  "ent-tas-3c547a9a37e9" [label="monitoring\n(task)"];
+  "ent-met-b3c02bc3fc0a" [label="sensitivity\n(metric)"];
+  "ent-mat-fea2dd616565" [label="graphene\n(material)"];
+  "ent-met-68c9ed0aea85" [label="error\n(metric)"];
+  "ent-mat-c6650fa18500" [label="PDMS\n(material)"];
+  "ent-met-56983a649518" [label="hysteresis\n(metric)"];
+  "ent-tas-5c7674cf649c" [label="detection\n(task)"];
+  "ent-mat-8f5cca047816" [label="polyimide\n(material)"];
+  "ent-met-f28c5852ad77" [label="latency\n(metric)"];
+  "ent-met-3cd63212485d" [label="laser ablation\n(method)"];
+  "ent-mat-4350870299b4" [label="silver conductive epoxy\n(material)"];
+  "ent-mat-587e72213269" [label="silver\n(material)"];
+  "ent-mat-b25d278b6e4c" [label="polysulfone\n(material)"];
+  "ent-met-3392e497138f" [label="resolution\n(metric)"];
+  "ent-met-600a012ea8d9" [label="r^2\n(metric)"];
+  "ent-mat-c3bd1a3eccef" [label="protein\n(material)"];
+  "ent-met-2bdff9641519" [label="autoclave\n(method)"];
+  "ent-con-25e567855fc5" [label="We report a graphene piezoresistive press...\n(conclusion)"];
+  "ent-con-3c660fc993df" [label="We demonstrated a graphene piezoresistive...\n(conclusion)"];
+  "ent-met-8af35532afca" -> "ent-met-b3c02bc3fc0a" [label="measures"];
+  "ent-mat-fea2dd616565" -> "ent-tas-5c7674cf649c" [label="measures"];
+  "ent-mat-fea2dd616565" -> "ent-mat-c6650fa18500" [label="uses"];
+  "ent-tas-5c7674cf649c" -> "ent-met-f28c5852ad77" [label="improves_over"];
+  "ent-met-b3c02bc3fc0a" -> "ent-mat-fea2dd616565" [label="measures"];
+  "ent-con-25e567855fc5" -> "ent-met-8af35532afca" [label="supports"];
+  "ent-con-25e567855fc5" -> "ent-met-b3c02bc3fc0a" [label="supports"];
+  "ent-con-25e567855fc5" -> "ent-mat-fea2dd616565" [label="supports"];
+  "ent-con-3c660fc993df" -> "ent-tas-3c547a9a37e9" [label="supports"];
+  "ent-con-3c660fc993df" -> "ent-mat-fea2dd616565" [label="supports"];
+  "ent-con-3c660fc993df" -> "ent-met-68c9ed0aea85" [label="supports"];
+}

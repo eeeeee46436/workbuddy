@@ -1,0 +1,2 @@
+# No third-party packages are required.
+# Optional, auto-detected when present: PyMuPDF, pdfplumber, pypdf, python-docx

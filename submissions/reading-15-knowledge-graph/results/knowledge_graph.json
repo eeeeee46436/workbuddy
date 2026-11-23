@@ -1,0 +1,769 @@
+{
+  "paper": {
+    "title": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+    "authors": [
+      "John Smith",
+      "Maria Garcia"
+    ],
+    "year": null,
+    "doi": null,
+    "venue": null,
+    "source_file": "paper.md"
+  },
+  "nodes": [
+    {
+      "node_id": "ent-res-580127218f52",
+      "label": "John Smith",
+      "type": "researcher",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b0",
+        "section": "front matter",
+        "quote": "author line: John Smith"
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-res-9512ea2e2d30",
+      "label": "Maria Garcia",
+      "type": "researcher",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b0",
+        "section": "front matter",
+        "quote": "author line: Maria Garcia"
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-met-8af35532afca",
+      "label": "drift",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 8,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract",
+        "quote": "Continuous monitoring of extracorporeal blood pressure is essential for the safe operation of hemodialysis, yet current pressure sensors are bulky, drift-prone, and incompatible with single-needle dialysis circuits."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-tas-3c547a9a37e9",
+      "label": "monitoring",
+      "type": "task",
+      "aliases": [],
+      "mentions": 4,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract",
+        "quote": "Continuous monitoring of extracorporeal blood pressure is essential for the safe operation of hemodialysis, yet current pressure sensors are bulky, drift-prone, and incompatible with single-needle dialysis circuits."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-met-b3c02bc3fc0a",
+      "label": "sensitivity",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 8,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract",
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-mat-fea2dd616565",
+      "label": "graphene",
+      "type": "material",
+      "aliases": [],
+      "mentions": 9,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract",
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-met-68c9ed0aea85",
+      "label": "error",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 5,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract",
+        "quote": "Mean absolute error was 1.8 mmHg (SD 0.6), and the sensor detected venous needle dislodgement within 4.2 s (IQR 3.6-5.1 s)."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-mat-c6650fa18500",
+      "label": "PDMS",
+      "type": "material",
+      "aliases": [
+        "medical-grade polydimethylsiloxane PDMS"
+      ],
+      "mentions": 3,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b9",
+        "section": "Introduction",
+        "quote": "First, we design a graphene piezoresistive sensor with a laser-induced graphene (LIG) active layer encapsulated in medical-grade polydimethylsiloxane (PDMS), targeted at the 0-40 kPa range typical of dialysis circuits."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-met-56983a649518",
+      "label": "hysteresis",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 3,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b9",
+        "section": "Introduction",
+        "quote": "Second, we characterize drift, hysteresis, and temperature cross-sensitivity over an 8-hour continuous run."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-tas-5c7674cf649c",
+      "label": "detection",
+      "type": "task",
+      "aliases": [],
+      "mentions": 3,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b11",
+        "section": "Related Work",
+        "quote": "Capacitive devices offer low hysteresis and low power consumption, and have been demonstrated in electronic skin with detection limits below 1 Pa."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-mat-8f5cca047816",
+      "label": "polyimide",
+      "type": "material",
+      "aliases": [
+        "polyimide film"
+      ],
+      "mentions": 3,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b12",
+        "section": "Related Work",
+        "quote": "Laser-induced graphene has emerged as an attractive piezoresistive material because it can be patterned directly on polyimide without lithography, enabling rapid prototyping at low cost."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-met-f28c5852ad77",
+      "label": "latency",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 5,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b13",
+        "section": "Related Work",
+        "quote": "To our knowledge, no prior work has characterized a graphene piezoresistive sensor under continuous blood-equivalent flow in a single-needle circuit, nor has any study quantified its dislodgement detection latency."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-met-3cd63212485d",
+      "label": "laser ablation",
+      "type": "method",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b16",
+        "section": "Sensor fabrication",
+        "quote": "The active layer was produced by CO2 laser ablation of a 125 um polyimide film at 10.6 um wavelength, 4.5 W power, and 12 mm/s scan speed."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-mat-4350870299b4",
+      "label": "silver conductive epoxy",
+      "type": "material",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b16",
+        "section": "Sensor fabrication",
+        "quote": "Electrodes were formed with silver conductive epoxy and cured at 120 degrees Celsius for 30 minutes."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-mat-587e72213269",
+      "label": "silver",
+      "type": "material",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b16",
+        "section": "Sensor fabrication",
+        "quote": "Electrodes were formed with silver conductive epoxy and cured at 120 degrees Celsius for 30 minutes."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-mat-b25d278b6e4c",
+      "label": "polysulfone",
+      "type": "material",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b20",
+        "section": "Dialysis loop experiments",
+        "quote": "A benchtop single-needle dialysis loop was constructed with a polysulfone dialyzer (1.8 m^2 surface area), a peristaltic blood pump, and a heparinized bovine blood analogue at a hematocrit of 32%."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-met-3392e497138f",
+      "label": "resolution",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b20",
+        "section": "Dialysis loop experiments",
+        "quote": "A reference transducer with 0.5 mmHg resolution was placed in parallel."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-met-600a012ea8d9",
+      "label": "r^2",
+      "type": "metric",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b24",
+        "section": "Results",
+        "quote": "The sensor exhibited a sensitivity of 0.42 kPa^-1 (R^2 = 0.994) over the 0-40 kPa range."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-mat-c3bd1a3eccef",
+      "label": "protein",
+      "type": "material",
+      "aliases": [
+        "passivation against protein"
+      ],
+      "mentions": 2,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b30",
+        "section": "Limitations",
+        "quote": "protein adsorption and thrombus formation on the PDMS surface were not evaluated."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-met-2bdff9641519",
+      "label": "autoclave",
+      "type": "method",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b30",
+        "section": "Limitations",
+        "quote": "Fourth, sterilization compatibility was not tested beyond three autoclave cycles."
+      },
+      "confidence": "high"
+    },
+    {
+      "node_id": "ent-con-25e567855fc5",
+      "label": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over",
+      "type": "conclusion",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract",
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours."
+      },
+      "confidence": "medium"
+    },
+    {
+      "node_id": "ent-con-3c660fc993df",
+      "label": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8",
+      "type": "conclusion",
+      "aliases": [],
+      "mentions": 1,
+      "first_mention": {
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion",
+        "quote": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulated needle dislodgement within a median of 4.2 s."
+      },
+      "confidence": "medium"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "rel-a24ef9de9f2c",
+      "source": "ent-met-8af35532afca",
+      "relation": "measures",
+      "target": "ent-met-b3c02bc3fc0a",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours.",
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "direction inferred from mention order"
+    },
+    {
+      "edge_id": "rel-f6b9af592212",
+      "source": "ent-mat-fea2dd616565",
+      "relation": "measures",
+      "target": "ent-tas-5c7674cf649c",
+      "direction": "forward",
+      "evidence": {
+        "quote": "To our knowledge, no prior work has characterized a graphene piezoresistive sensor under continuous blood-equivalent flow in a single-needle circuit, nor has any study quantified its dislodgement detection latency.",
+        "page": 1,
+        "block_id": "p1-b13",
+        "section": "Related Work"
+      },
+      "evidence_strength": "medium",
+      "conditions": [
+        "under continuous blood-equivalent flow in a si"
+      ],
+      "mentions": 1,
+      "note": "cue is distant from both mentions; direction and link are weaker"
+    },
+    {
+      "edge_id": "rel-597b9b082ac1",
+      "source": "ent-mat-fea2dd616565",
+      "relation": "uses",
+      "target": "ent-mat-c6650fa18500",
+      "direction": "forward",
+      "evidence": {
+        "quote": "The resulting laser-induced graphene was encapsulated between two 100 um PDMS layers using a 10:1 base-to-curing-agent ratio, cured at 80 degrees Celsius for 2 hours.",
+        "page": 1,
+        "block_id": "p1-b16",
+        "section": "Sensor fabrication"
+      },
+      "evidence_strength": "medium",
+      "conditions": [
+        "between two 100 um PDMS layers using a 10:1 base",
+        "at 80 degrees Celsius for 2 hours"
+      ],
+      "mentions": 1,
+      "note": "direction inferred from mention order"
+    },
+    {
+      "edge_id": "rel-ef64f8d7516b",
+      "source": "ent-tas-5c7674cf649c",
+      "relation": "improves_over",
+      "target": "ent-met-f28c5852ad77",
+      "direction": "forward",
+      "evidence": {
+        "quote": "Detection latency was defined as the interval from valve opening to the moment the alarm criterion was met, where the criterion was a venous pressure drop exceeding 15 mmHg sustained for 1 s.",
+        "page": 1,
+        "block_id": "p1-b22",
+        "section": "Data analysis"
+      },
+      "evidence_strength": "medium",
+      "conditions": [
+        "for 1 s"
+      ],
+      "mentions": 1,
+      "note": "direction inferred from mention order"
+    },
+    {
+      "edge_id": "rel-712bfa328704",
+      "source": "ent-met-b3c02bc3fc0a",
+      "relation": "measures",
+      "target": "ent-mat-fea2dd616565",
+      "direction": "forward",
+      "evidence": {
+        "quote": "The measured sensitivity is comparable to previously reported laser-induced graphene sensors and adequate for the pressure range of interest.",
+        "page": 1,
+        "block_id": "p1-b27",
+        "section": "Discussion"
+      },
+      "evidence_strength": "medium",
+      "conditions": [
+        "for the pressure range of interest"
+      ],
+      "mentions": 1,
+      "note": "direction inferred from mention order"
+    },
+    {
+      "edge_id": "rel-a959cbbe90d5",
+      "source": "ent-con-25e567855fc5",
+      "relation": "supports",
+      "target": "ent-met-8af35532afca",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours.",
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "conclusion and named entity share the same sentence"
+    },
+    {
+      "edge_id": "rel-84f46afb0fb9",
+      "source": "ent-con-25e567855fc5",
+      "relation": "supports",
+      "target": "ent-met-b3c02bc3fc0a",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours.",
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "conclusion and named entity share the same sentence"
+    },
+    {
+      "edge_id": "rel-7619f387499e",
+      "source": "ent-con-25e567855fc5",
+      "relation": "supports",
+      "target": "ent-mat-fea2dd616565",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours.",
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "conclusion and named entity share the same sentence"
+    },
+    {
+      "edge_id": "rel-f9226d26cf22",
+      "source": "ent-con-3c660fc993df",
+      "relation": "supports",
+      "target": "ent-tas-3c547a9a37e9",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulated needle dislodgement within a median of 4.2 s.",
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "conclusion and named entity share the same sentence"
+    },
+    {
+      "edge_id": "rel-7bc2eaf22882",
+      "source": "ent-con-3c660fc993df",
+      "relation": "supports",
+      "target": "ent-mat-fea2dd616565",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulated needle dislodgement within a median of 4.2 s.",
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "conclusion and named entity share the same sentence"
+    },
+    {
+      "edge_id": "rel-b88338d90f32",
+      "source": "ent-con-3c660fc993df",
+      "relation": "supports",
+      "target": "ent-met-68c9ed0aea85",
+      "direction": "forward",
+      "evidence": {
+        "quote": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulated needle dislodgement within a median of 4.2 s.",
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion"
+      },
+      "evidence_strength": "medium",
+      "conditions": [],
+      "mentions": 1,
+      "note": "conclusion and named entity share the same sentence"
+    }
+  ],
+  "candidate_relations": [
+    {
+      "pair": [
+        "ent-met-8af35532afca",
+        "ent-tas-3c547a9a37e9"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Continuous monitoring of extracorporeal blood pressure is essential for the safe operation of hemodialysis, yet current pressure sensors are bulky, drift-prone, and incompatible with single-needle dialysis circuits.",
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract"
+      }
+    },
+    {
+      "pair": [
+        "ent-tas-3c547a9a37e9",
+        "ent-mat-fea2dd616565"
+      ],
+      "co_occurrences": 2,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "These results suggest that graphene piezoresistive sensing is a viable route to low-cost, continuous pressure monitoring in renal replacement therapy.",
+        "page": 1,
+        "block_id": "p1-b4",
+        "section": "Abstract"
+      }
+    },
+    {
+      "pair": [
+        "ent-tas-3c547a9a37e9",
+        "ent-met-b3c02bc3fc0a"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Recent work on flexible pressure sensors has produced devices with high sensitivity and fast response, but most demonstrations have been limited to robotic tactile sensing or wearable pulse monitoring at much lower pressures than those enco…",
+        "page": 1,
+        "block_id": "p1-b8",
+        "section": "Introduction"
+      }
+    },
+    {
+      "pair": [
+        "ent-mat-fea2dd616565",
+        "ent-mat-c6650fa18500"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "First, we design a graphene piezoresistive sensor with a laser-induced graphene (LIG) active layer encapsulated in medical-grade polydimethylsiloxane (PDMS), targeted at the 0-40 kPa range typical of dialysis circuits.",
+        "page": 1,
+        "block_id": "p1-b9",
+        "section": "Introduction"
+      }
+    },
+    {
+      "pair": [
+        "ent-met-8af35532afca",
+        "ent-met-b3c02bc3fc0a"
+      ],
+      "co_occurrences": 2,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Second, we characterize drift, hysteresis, and temperature cross-sensitivity over an 8-hour continuous run.",
+        "page": 1,
+        "block_id": "p1-b9",
+        "section": "Introduction"
+      }
+    },
+    {
+      "pair": [
+        "ent-met-8af35532afca",
+        "ent-met-56983a649518"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Second, we characterize drift, hysteresis, and temperature cross-sensitivity over an 8-hour continuous run.",
+        "page": 1,
+        "block_id": "p1-b9",
+        "section": "Introduction"
+      }
+    },
+    {
+      "pair": [
+        "ent-met-b3c02bc3fc0a",
+        "ent-met-56983a649518"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Second, we characterize drift, hysteresis, and temperature cross-sensitivity over an 8-hour continuous run.",
+        "page": 1,
+        "block_id": "p1-b9",
+        "section": "Introduction"
+      }
+    },
+    {
+      "pair": [
+        "ent-met-56983a649518",
+        "ent-tas-5c7674cf649c"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Capacitive devices offer low hysteresis and low power consumption, and have been demonstrated in electronic skin with detection limits below 1 Pa.",
+        "page": 1,
+        "block_id": "p1-b11",
+        "section": "Related Work"
+      }
+    },
+    {
+      "pair": [
+        "ent-mat-fea2dd616565",
+        "ent-mat-8f5cca047816"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Laser-induced graphene has emerged as an attractive piezoresistive material because it can be patterned directly on polyimide without lithography, enabling rapid prototyping at low cost.",
+        "page": 1,
+        "block_id": "p1-b12",
+        "section": "Related Work"
+      }
+    },
+    {
+      "pair": [
+        "ent-mat-8f5cca047816",
+        "ent-met-3cd63212485d"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "The active layer was produced by CO2 laser ablation of a 125 um polyimide film at 10.6 um wavelength, 4.5 W power, and 12 mm/s scan speed.",
+        "page": 1,
+        "block_id": "p1-b16",
+        "section": "Sensor fabrication"
+      }
+    },
+    {
+      "pair": [
+        "ent-mat-4350870299b4",
+        "ent-mat-587e72213269"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Electrodes were formed with silver conductive epoxy and cured at 120 degrees Celsius for 30 minutes.",
+        "page": 1,
+        "block_id": "p1-b16",
+        "section": "Sensor fabrication"
+      }
+    },
+    {
+      "pair": [
+        "ent-met-b3c02bc3fc0a",
+        "ent-met-600a012ea8d9"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "The sensor exhibited a sensitivity of 0.42 kPa^-1 (R^2 = 0.994) over the 0-40 kPa range.",
+        "page": 1,
+        "block_id": "p1-b24",
+        "section": "Results"
+      }
+    },
+    {
+      "pair": [
+        "ent-mat-c6650fa18500",
+        "ent-mat-c3bd1a3eccef"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "protein adsorption and thrombus formation on the PDMS surface were not evaluated.",
+        "page": 1,
+        "block_id": "p1-b30",
+        "section": "Limitations"
+      }
+    },
+    {
+      "pair": [
+        "ent-tas-3c547a9a37e9",
+        "ent-met-68c9ed0aea85"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulat…",
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion"
+      }
+    },
+    {
+      "pair": [
+        "ent-mat-fea2dd616565",
+        "ent-met-68c9ed0aea85"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "We demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulat…",
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion"
+      }
+    },
+    {
+      "pair": [
+        "ent-met-8af35532afca",
+        "ent-mat-c3bd1a3eccef"
+      ],
+      "co_occurrences": 1,
+      "evidence_strength": "weak",
+      "why_not_an_edge": "entities co-occur in a sentence with no relational cue",
+      "evidence": {
+        "quote": "Future work should address drift compensation, surface passivation against protein adsorption, and validation in an animal model.",
+        "page": 1,
+        "block_id": "p1-b32",
+        "section": "Conclusion"
+      }
+    }
+  ]
+}

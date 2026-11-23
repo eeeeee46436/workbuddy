@@ -1,0 +1,22 @@
+{
+  "case_id": "example-01",
+  "status": {
+    "_example": "illustrative value for status"
+  },
+  "_example_notice": "Illustrative shape only, not a result for any official case.",
+  "translations": {
+    "_example": "illustrative value for translations"
+  },
+  "glossary": {
+    "_example": "illustrative value for glossary"
+  },
+  "alignment": {
+    "_example": "illustrative value for alignment"
+  },
+  "evidence": {
+    "_example": "illustrative value for evidence"
+  },
+  "uncertainty": {
+    "_example": "illustrative value for uncertainty"
+  }
+}

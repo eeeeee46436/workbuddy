@@ -1,0 +1,635 @@
+{
+  "case_id": "case-latex-smoke-001",
+  "result": {
+    "source_files": [
+      "main.tex"
+    ],
+    "master": "main.tex",
+    "documentclass": {
+      "class": "article",
+      "options": "11pt,twocolumn",
+      "line": 1
+    },
+    "packages": [
+      {
+        "name": "amsmath",
+        "options": "",
+        "line": 2,
+        "order": 0,
+        "file": "main.tex"
+      },
+      {
+        "name": "hyperref",
+        "options": "",
+        "line": 3,
+        "order": 1,
+        "file": "main.tex"
+      },
+      {
+        "name": "xcolor",
+        "options": "",
+        "line": 4,
+        "order": 2,
+        "file": "main.tex"
+      },
+      {
+        "name": "graphicx",
+        "options": "",
+        "line": 5,
+        "order": 3,
+        "file": "main.tex"
+      },
+      {
+        "name": "natbib",
+        "options": "",
+        "line": 6,
+        "order": 4,
+        "file": "main.tex"
+      },
+      {
+        "name": "biblatex",
+        "options": "",
+        "line": 7,
+        "order": 5,
+        "file": "main.tex"
+      },
+      {
+        "name": "epsfig",
+        "options": "",
+        "line": 8,
+        "order": 6,
+        "file": "main.tex"
+      },
+      {
+        "name": "cleveref",
+        "options": "",
+        "line": 9,
+        "order": 7,
+        "file": "main.tex"
+      },
+      {
+        "name": "booktabs",
+        "options": "",
+        "line": 10,
+        "order": 8,
+        "file": "main.tex"
+      }
+    ],
+    "package_issues": [
+      {
+        "kind": "package_order",
+        "severity": "warning",
+        "file": "main.tex",
+        "line": 4,
+        "message": "\\usepackage{xcolor} is loaded after {hyperref}",
+        "why": "hyperref patches colour commands; load it after xcolor",
+        "fix": "move \\usepackage{xcolor} below \\usepackage{hyperref}"
+      },
+      {
+        "kind": "package_order",
+        "severity": "warning",
+        "file": "main.tex",
+        "line": 9,
+        "message": "\\usepackage{cleveref} is loaded after {hyperref}",
+        "why": "cleveref must be loaded after hyperref",
+        "fix": "move \\usepackage{cleveref} below \\usepackage{hyperref}"
+      },
+      {
+        "kind": "package_conflict",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 7,
+        "message": "natbib and biblatex are both loaded",
+        "why": "these packages redefine the same commands and abort the build",
+        "fix": "drop biblatex or natbib"
+      },
+      {
+        "kind": "deprecated_package",
+        "severity": "info",
+        "file": "main.tex",
+        "line": 8,
+        "message": "epsfig is deprecated",
+        "why": "use graphicx",
+        "fix": "replace epsfig"
+      }
+    ],
+    "labels": 6,
+    "refs": 4,
+    "undefined_refs": [
+      "sec:missing"
+    ],
+    "unused_labels": [
+      "fig:setup",
+      "sec:intro"
+    ],
+    "duplicate_labels": [
+      "sec:method"
+    ],
+    "citations": 3,
+    "bib_entries": 3,
+    "missing_bib_entries": [
+      "unknown2021"
+    ],
+    "environments": {
+      "document": 1,
+      "figure": 1,
+      "table": 1,
+      "tabular": 1,
+      "equation": 1
+    },
+    "unbalanced_environments": [],
+    "floats": {
+      "tables": [
+        {
+          "environment": "tabular",
+          "column_spec": "lcccccccc",
+          "columns": 9,
+          "line": 41,
+          "wide_risk": true,
+          "why": "more than six columns with fixed-width columns and no wrap-capable column type; the table will overflow the margin"
+        }
+      ],
+      "float_count": 2,
+      "placement_specs": [
+        "htbp",
+        "htbp"
+      ],
+      "floats_without_placement": 0
+    },
+    "graphics": [
+      {
+        "path": "figures/setup",
+        "line": 27,
+        "exists": false,
+        "why": "file not found next to the master source"
+      }
+    ],
+    "includes": [
+      "sections/discussion"
+    ],
+    "missing_includes": [
+      "sections/discussion"
+    ],
+    "issues": [
+      {
+        "kind": "package_order",
+        "severity": "warning",
+        "file": "main.tex",
+        "line": 4,
+        "message": "\\usepackage{xcolor} is loaded after {hyperref}",
+        "why": "hyperref patches colour commands; load it after xcolor",
+        "fix": "move \\usepackage{xcolor} below \\usepackage{hyperref}"
+      },
+      {
+        "kind": "package_order",
+        "severity": "warning",
+        "file": "main.tex",
+        "line": 9,
+        "message": "\\usepackage{cleveref} is loaded after {hyperref}",
+        "why": "cleveref must be loaded after hyperref",
+        "fix": "move \\usepackage{cleveref} below \\usepackage{hyperref}"
+      },
+      {
+        "kind": "package_conflict",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 7,
+        "message": "natbib and biblatex are both loaded",
+        "why": "these packages redefine the same commands and abort the build",
+        "fix": "drop biblatex or natbib"
+      },
+      {
+        "kind": "deprecated_package",
+        "severity": "info",
+        "file": "main.tex",
+        "line": 8,
+        "message": "epsfig is deprecated",
+        "why": "use graphicx",
+        "fix": "replace epsfig"
+      },
+      {
+        "kind": "undefined_reference",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 22,
+        "message": "\\ref{sec:missing} has no matching \\label",
+        "why": "the PDF will show '??' and the reference will not resolve",
+        "fix": "add \\label{sec:missing} at the intended target, or correct the key"
+      },
+      {
+        "kind": "duplicate_label",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 34,
+        "message": "label sec:method is defined more than once",
+        "why": "references silently point to the last definition",
+        "fix": "rename one of the two \\label{sec:method} occurrences"
+      },
+      {
+        "kind": "wide_table",
+        "severity": "warning",
+        "file": "main.tex",
+        "line": 41,
+        "message": "tabular with 9 fixed columns",
+        "why": "more than six columns with fixed-width columns and no wrap-capable column type; the table will overflow the margin",
+        "fix": "use tabularx with an X column, or \\resizebox/\\small"
+      },
+      {
+        "kind": "missing_graphic",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 27,
+        "message": "\\includegraphics{figures/setup} not found",
+        "why": "file not found next to the master source",
+        "fix": "add the file next to the master source or fix the path"
+      },
+      {
+        "kind": "missing_input",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 56,
+        "message": "\\input{sections/discussion} not found",
+        "why": "the build stops when an included file is absent",
+        "fix": "supply sections/discussion.tex or remove the \\input"
+      },
+      {
+        "kind": "missing_bib_entry",
+        "severity": "warning",
+        "file": "main.tex",
+        "line": 23,
+        "missing_keys": [
+          "unknown2021"
+        ],
+        "message": "1 cited keys absent from .bib",
+        "why": "produces 'Citation undefined' and '?' markers",
+        "fix": "add the entries or remove the citations"
+      },
+      {
+        "kind": "compile_error",
+        "severity": "error",
+        "file": "main.tex",
+        "line": 7,
+        "message": "LaTeX Error: Command \\n@space already defined.",
+        "why": "reported by the supplied .log",
+        "fix": "resolve before the next pass"
+      }
+    ],
+    "blocking_issues": 6,
+    "patches": [
+      {
+        "file": "main.tex",
+        "line": 4,
+        "kind": "package_order",
+        "before": "",
+        "after": "move \\usepackage{xcolor} below \\usepackage{hyperref}",
+        "rationale": "hyperref patches colour commands; load it after xcolor",
+        "safe_to_automate": true
+      },
+      {
+        "file": "main.tex",
+        "line": 9,
+        "kind": "package_order",
+        "before": "",
+        "after": "move \\usepackage{cleveref} below \\usepackage{hyperref}",
+        "rationale": "cleveref must be loaded after hyperref",
+        "safe_to_automate": true
+      },
+      {
+        "file": "main.tex",
+        "line": 7,
+        "kind": "package_conflict",
+        "before": "",
+        "after": "drop biblatex or natbib",
+        "rationale": "these packages redefine the same commands and abort the build",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 22,
+        "kind": "undefined_reference",
+        "before": "",
+        "after": "add \\label{sec:missing} at the intended target, or correct the key",
+        "rationale": "the PDF will show '??' and the reference will not resolve",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 34,
+        "kind": "duplicate_label",
+        "before": "",
+        "after": "rename one of the two \\label{sec:method} occurrences",
+        "rationale": "references silently point to the last definition",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 41,
+        "kind": "wide_table",
+        "before": "",
+        "after": "use tabularx with an X column, or \\resizebox/\\small",
+        "rationale": "more than six columns with fixed-width columns and no wrap-capable column type; the table will overflow the margin",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 27,
+        "kind": "missing_graphic",
+        "before": "",
+        "after": "add the file next to the master source or fix the path",
+        "rationale": "file not found next to the master source",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 56,
+        "kind": "missing_input",
+        "before": "",
+        "after": "supply sections/discussion.tex or remove the \\input",
+        "rationale": "the build stops when an included file is absent",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 23,
+        "kind": "missing_bib_entry",
+        "before": "",
+        "after": "add the entries or remove the citations",
+        "rationale": "produces 'Citation undefined' and '?' markers",
+        "safe_to_automate": false
+      },
+      {
+        "file": "main.tex",
+        "line": 7,
+        "kind": "compile_error",
+        "before": "",
+        "after": "resolve before the next pass",
+        "rationale": "reported by the supplied .log",
+        "safe_to_automate": false
+      },
+      {
+        "file": "",
+        "line": null,
+        "kind": "missing_bib_entry",
+        "before": "",
+        "after": "add the cited keys to the .bib file: unknown2021",
+        "rationale": "cited but not present in any supplied .bib; the build will emit 'Citation undefined' and a '?' in the PDF",
+        "safe_to_automate": false
+      }
+    ],
+    "build_recipe": {
+      "entry": "main.tex",
+      "jobname": "main",
+      "passes": 3,
+      "commands": [
+        "latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex",
+        "# equivalent without latexmk: pdflatex main.tex  (x3)",
+        "pdflatex -interaction=nonstopmode main.tex",
+        "bibtex main",
+        "pdflatex -interaction=nonstopmode main.tex",
+        "pdflatex -interaction=nonstopmode main.tex"
+      ],
+      "why_multiple_passes": "cross-references and the bibliography are written to .aux/.bbl on one pass and only resolved on the next",
+      "distro_assumption": "TeX Live 2022+ or MiKTeX with the packages listed above",
+      "files_expected": [
+        "main.tex"
+      ]
+    },
+    "log": {
+      "errors": [
+        {
+          "file": "",
+          "line": 7,
+          "message": "LaTeX Error: Command \\n@space already defined.",
+          "log_line": 7,
+          "source_line": "\\usepackage{natbib}"
+        }
+      ],
+      "warnings": [],
+      "root_cause": {
+        "file": "",
+        "line": 7,
+        "message": "LaTeX Error: Command \\n@space already defined.",
+        "log_line": 7,
+        "source_line": "\\usepackage{natbib}"
+      },
+      "cascade": [],
+      "cascade_explanation": "",
+      "emergency_stop": true,
+      "runaway_argument": false,
+      "log_lines": 15,
+      "file": "main.log"
+    },
+    "deliverable_source": "main.tex",
+    "deliverable_note": "verbatim copy of the master source; patches in `patches` describe the edits, which are not applied automatically unless safe_to_automate"
+  },
+  "evidence": [
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b2",
+      "section": "preamble",
+      "quote": "\\usepackage{amsmath}",
+      "quote_hash": "d008dc2474c9"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b3",
+      "section": "preamble",
+      "quote": "\\usepackage{hyperref}",
+      "quote_hash": "06b605761515"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b4",
+      "section": "preamble",
+      "quote": "\\usepackage{xcolor}",
+      "quote_hash": "99c67e54558e"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b5",
+      "section": "preamble",
+      "quote": "\\usepackage{graphicx}",
+      "quote_hash": "53e7755944da"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b6",
+      "section": "preamble",
+      "quote": "\\usepackage{natbib}",
+      "quote_hash": "381254185bcc"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b7",
+      "section": "preamble",
+      "quote": "\\usepackage{biblatex}",
+      "quote_hash": "bea6d9a570a1"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b8",
+      "section": "preamble",
+      "quote": "\\usepackage{epsfig}",
+      "quote_hash": "d2095882d5c8"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b9",
+      "section": "preamble",
+      "quote": "\\usepackage{cleveref}",
+      "quote_hash": "efc9eef126cf"
+    },
+    {
+      "source": "main.tex",
+      "kind": "package",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b10",
+      "section": "preamble",
+      "quote": "\\usepackage{booktabs}",
+      "quote_hash": "200219af4e1c"
+    },
+    {
+      "source": "main.tex",
+      "kind": "label",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b20",
+      "section": "body",
+      "quote": "\\label{sec:intro}",
+      "quote_hash": "c45cfcc81166"
+    },
+    {
+      "source": "main.tex",
+      "kind": "label",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b29",
+      "section": "body",
+      "quote": "\\label{fig:setup}",
+      "quote_hash": "560ca2925f36"
+    },
+    {
+      "source": "main.tex",
+      "kind": "label",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b33",
+      "section": "body",
+      "quote": "\\label{sec:method}",
+      "quote_hash": "7b60bb074644"
+    },
+    {
+      "source": "main.tex",
+      "kind": "label",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b34",
+      "section": "body",
+      "quote": "\\label{sec:method}",
+      "quote_hash": "7b60bb074644"
+    },
+    {
+      "source": "main.tex",
+      "kind": "label",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b40",
+      "section": "body",
+      "quote": "\\label{tab:results}",
+      "quote_hash": "d1c73d0e8cf0"
+    },
+    {
+      "source": "main.tex",
+      "kind": "label",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b51",
+      "section": "body",
+      "quote": "\\label{eq:main}",
+      "quote_hash": "d393f6a81ed7"
+    }
+  ],
+  "status": "partial",
+  "uncertainty": [
+    {
+      "item": "scope of verification",
+      "reason": "static audit only; fonts, class files and package versions are assumed to match the stated distribution",
+      "confidence": "high"
+    }
+  ],
+  "outline": [
+    {
+      "title": "\\section{Introduction}",
+      "page": 1
+    },
+    {
+      "title": "\\section{Method}",
+      "page": 1
+    },
+    {
+      "title": "\\section{Results}",
+      "page": 1
+    }
+  ],
+  "materials": [
+    {
+      "name": "main.tex",
+      "kind": "latex",
+      "chars": 1321
+    },
+    {
+      "name": "refs.bib",
+      "kind": "bib",
+      "chars": 526
+    },
+    {
+      "name": "main.log",
+      "kind": "log",
+      "chars": 554
+    }
+  ],
+  "output_contract": {
+    "result": "audit result",
+    "evidence": "source locations",
+    "status": "success | partial | stuck | failed",
+    "uncertainty": "unverified aspects"
+  },
+  "change_records": [
+    {
+      "at": "2026-11-23T06:25:08Z",
+      "change": "audited main.tex: 9 packages, 6 labels, 6 blocking issues"
+    }
+  ],
+  "skill": "product-arena-skill",
+  "generated_at": "2026-11-23T06:25:08Z",
+  "self_test": {
+    "fixture": "local smoke fixture supplied with the repository",
+    "is_official_case": false,
+    "note": "shipped as execution evidence for the ARM bundle, not as a prepared answer for any graded case"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "note": "Field definitions for one nanopublication assertion.",
+  "fields": [
+    "assertion_id",
+    "subject",
+    "predicate",
+    "object",
+    "qualifiers",
+    "evidence_text",
+    "source_location",
+    "evidence_strength",
+    "status"
+  ]
+}

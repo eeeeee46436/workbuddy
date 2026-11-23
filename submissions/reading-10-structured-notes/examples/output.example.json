@@ -1,0 +1,19 @@
+{
+  "case_id": "example-06",
+  "status": {
+    "_example": "illustrative value for status"
+  },
+  "_example_notice": "Illustrative shape only, not a result for any official case.",
+  "notes": {
+    "_example": "illustrative value for notes"
+  },
+  "outline": {
+    "_example": "illustrative value for outline"
+  },
+  "evidence": {
+    "_example": "illustrative value for evidence"
+  },
+  "uncertainty": {
+    "_example": "illustrative value for uncertainty"
+  }
+}

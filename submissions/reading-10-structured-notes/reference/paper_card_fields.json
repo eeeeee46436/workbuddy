@@ -1,0 +1,13 @@
+{
+  "note": "Uniform fields for a paper card.",
+  "fields": [
+    "research_question",
+    "data",
+    "method",
+    "main_findings",
+    "limitations",
+    "baselines",
+    "metrics",
+    "venue_year"
+  ]
+}

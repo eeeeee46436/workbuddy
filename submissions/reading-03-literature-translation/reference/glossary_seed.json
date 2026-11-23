@@ -1,0 +1,4 @@
+{
+  "note": "Optional seed glossary. The pipeline merges these entries with terms it extracts from the source.",
+  "entries": {}
+}

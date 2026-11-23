@@ -1,0 +1,13 @@
+{
+  "note": "Static checks performed on LaTeX sources.",
+  "checks": [
+    "undefined_reference",
+    "duplicate_label",
+    "unused_label",
+    "package_order",
+    "float_placement",
+    "table_overflow",
+    "math_environment",
+    "bib_missing_key"
+  ]
+}

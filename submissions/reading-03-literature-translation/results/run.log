@@ -1,0 +1,7 @@
+[14:24:58] skill=product-arena-skill case_id=case-local-smoke-001
+[14:24:58] contract fields: result, evidence, status, uncertainty
+[14:24:58] backends: pypdf, python_docx
+[14:24:58] source=paper.md backend=plain-text
+[14:24:58] language en -> zh
+[14:24:58] no translations supplied; emitting the worklist only
+[14:24:58] status=partial -> C:\Users\29184\WorkBuddy\2026-11-22-21-16-03\_build\_evidence\reading-03-literature-translation\result.json

@@ -1,0 +1,10 @@
+{
+  "note": "Allowed relation types and their direction.",
+  "types": {
+    "uses": "method -> material/tool",
+    "compares_with": "method -> method",
+    "outperforms": "method -> method",
+    "supports": "evidence -> claim",
+    "contradicts": "evidence -> claim"
+  }
+}

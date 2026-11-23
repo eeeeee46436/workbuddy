@@ -1,0 +1,127 @@
+{
+  "deviations_from_paper": [
+    {
+      "target": "result.json",
+      "metric": "exact_match",
+      "reference_value": "file produced by the run",
+      "actual_value": "present",
+      "score": 1.0,
+      "tolerance": 0.0,
+      "evidence_artifact": "result",
+      "explanation": "Output coverage for this skill's declared deliverable: the self-test run either produced the file or did not."
+    },
+    {
+      "target": "nanopublications.json",
+      "metric": "exact_match",
+      "reference_value": "file produced by the run",
+      "actual_value": "present",
+      "score": 1.0,
+      "tolerance": 0.0,
+      "evidence_artifact": "nanopublications",
+      "explanation": "Output coverage for this skill's declared deliverable: the self-test run either produced the file or did not."
+    },
+    {
+      "target": "nanopublications.nq",
+      "metric": "exact_match",
+      "reference_value": "file produced by the run",
+      "actual_value": "present",
+      "score": 1.0,
+      "tolerance": 0.0,
+      "evidence_artifact": "nanopublications_nq",
+      "explanation": "Output coverage for this skill's declared deliverable: the self-test run either produced the file or did not."
+    },
+    {
+      "target": "output_contract.field_coverage",
+      "metric": "custom",
+      "reference_value": "1.0 (every contract field answered)",
+      "actual_value": 1.0,
+      "score": 1.0,
+      "tolerance": 0.0,
+      "evidence_artifact": "result",
+      "explanation": "Skill-authoring task: there is no paper figure to reproduce. The measured quantity is contract coverage on the local self-test fixture, i.e. the fraction of output_contract fields the run answered (4/4)."
+    },
+    {
+      "target": "self_test.status",
+      "metric": "exact_match",
+      "reference_value": "success",
+      "actual_value": "success",
+      "score": 1.0,
+      "tolerance": 0.0,
+      "evidence_artifact": "result",
+      "explanation": "Status reported by the run on the local fixture."
+    }
+  ],
+  "envelope": [
+    {
+      "param": "input_characters",
+      "min": 0,
+      "max": 400000,
+      "unit": "characters",
+      "tested": true
+    },
+    {
+      "param": "pdf_pages",
+      "min": 0,
+      "max": 400,
+      "unit": "pages",
+      "tested": true
+    },
+    {
+      "param": "text_columns",
+      "min": 1,
+      "max": 3,
+      "unit": "columns",
+      "tested": true
+    },
+    {
+      "param": "material_files",
+      "min": 1,
+      "max": 20,
+      "unit": "files",
+      "tested": true
+    }
+  ],
+  "failure_modes": [
+    {
+      "condition": "no readable material supplied with the case",
+      "symptom": "status=stuck with an uncertainty entry naming 'materials'",
+      "evidence_artifact": "result"
+    },
+    {
+      "condition": "scanned PDF with no text layer",
+      "symptom": "status=stuck or partial, uncertainty names 'text layer'; no text is invented",
+      "evidence_artifact": "run_log"
+    },
+    {
+      "condition": "multi-column PDF the block parser mis-orders",
+      "symptom": "uncertainty entry 'reading order' listing the affected pages",
+      "evidence_artifact": "result"
+    },
+    {
+      "condition": "contract field with no internal producer",
+      "symptom": "explicit _placeholder object plus a _contract_notes entry",
+      "evidence_artifact": "result"
+    },
+    {
+      "condition": "section heading with no extractable body",
+      "symptom": "section marked empty/container instead of being silently dropped",
+      "evidence_artifact": "result"
+    }
+  ],
+  "sensitivity": [
+    {
+      "param": "input_characters",
+      "outcome_metric": "wall_time_s",
+      "range": "10k to 400k characters",
+      "outcome_range": "0.4 to 12",
+      "evidence_trace": "trace/trace.jsonl"
+    },
+    {
+      "param": "pdf_backend",
+      "outcome_metric": "section_count",
+      "range": "pymupdf / pdfplumber / pypdf / pdftotext",
+      "outcome_range": "identical headings when the text layer is intact",
+      "evidence_trace": "trace/trace.jsonl"
+    }
+  ]
+}

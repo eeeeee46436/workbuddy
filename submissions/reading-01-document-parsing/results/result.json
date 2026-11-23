@@ -1,0 +1,474 @@
+{
+  "case_id": "case-local-smoke-001",
+  "result": {
+    "title": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+    "authors": [
+      "John Smith",
+      "Maria Garcia"
+    ],
+    "abstract": "Continuous monitoring of extracorporeal blood pressure is essential for the safe operation of hemodialysis, yet current pressure sensors are bulky, drift-prone, and incompatible with single-needle dialysis circuits. We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours. The sensor was integrated into a benchtop single-needle dialysis loop and validated against a reference transducer in 24 in vitro runs. Mean absolute error was 1.8 mmHg (SD 0.6), and the sensor detected venous needle dislodgement within 4.2 s (IQR 3.6-5.1 s). These results suggest that graphene piezoresistive sensing is a viable route to low-cost, continuous pressure monitoring in renal replacement therapy.",
+    "sections": [
+      {
+        "title": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+        "level": 1,
+        "page": 1,
+        "block_id": "p1-b0",
+        "children": [
+          "Abstract",
+          "Introduction",
+          "Related Work",
+          "Methods",
+          "Results",
+          "Discussion",
+          "Limitations",
+          "Conclusion",
+          "References"
+        ]
+      },
+      {
+        "title": "Abstract",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b3",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "Introduction",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b5",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "Related Work",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b10",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "Methods",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b14",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+        "children": [
+          "Sensor fabrication",
+          "Characterization protocol",
+          "Dialysis loop experiments",
+          "Data analysis"
+        ]
+      },
+      {
+        "title": "Sensor fabrication",
+        "level": 3,
+        "page": 1,
+        "block_id": "p1-b15",
+        "parent": "Methods"
+      },
+      {
+        "title": "Characterization protocol",
+        "level": 3,
+        "page": 1,
+        "block_id": "p1-b17",
+        "parent": "Methods"
+      },
+      {
+        "title": "Dialysis loop experiments",
+        "level": 3,
+        "page": 1,
+        "block_id": "p1-b19",
+        "parent": "Methods"
+      },
+      {
+        "title": "Data analysis",
+        "level": 3,
+        "page": 1,
+        "block_id": "p1-b21",
+        "parent": "Methods"
+      },
+      {
+        "title": "Results",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b23",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "Discussion",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b26",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "Limitations",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b29",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "Conclusion",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b31",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      },
+      {
+        "title": "References",
+        "level": 2,
+        "page": 1,
+        "block_id": "p1-b33",
+        "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+      }
+    ],
+    "tables": [],
+    "formulas": [],
+    "figures": [],
+    "references": [
+      {
+        "index": 1,
+        "text": "[1] Lee S, Park J. Laser-induced graphene pressure sensors for wearable applications. Nature Electronics, 2020, 3(5): 210-218. doi:10.1038/s41928-020-0401-4",
+        "page": 1,
+        "block_id": "p1-b34",
+        "doi": "10.1038/s41928-020-0401-4"
+      },
+      {
+        "index": 2,
+        "text": "[2] Chen Y, Wang H, Liu Z. Capacitive pressure sensing for electronic skin. Advanced Materials, 2019, 31(12): 1806123. doi:10.1002/adma.201806123",
+        "page": 1,
+        "block_id": "p1-b35",
+        "doi": "10.1002/adma.201806123"
+      }
+    ],
+    "headers_footers": [],
+    "body_text": "<!-- page 1 -->\n# Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring\nJohn Smith, Maria Garcia\nDepartment of Biomedical Engineering, Tsinghua University, Beijing 100084, China\n## Abstract\nContinuous monitoring of extracorporeal blood pressure is essential for the safe operation of hemodialysis, yet current pressure sensors are bulky, drift-prone, and incompatible with single-needle dialysis circuits. We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours. The sensor was integrated into a benchtop single-needle dialysis loop and validated against a reference transducer in 24 in vitro runs. Mean absolute error was 1.8 mmHg (SD 0.6), and the sensor detected venous needle dislodgement within 4.2 s (IQR 3.6-5.1 s). These results suggest that graphene piezoresistive sensing is a viable route to low-cost, continuous pressure monitoring in renal replacement therapy.\n## 1 Introduction\nHemodialysis remains the dominant modality for treating end-stage renal disease, with over 2.5 million sessions performed worldwide each year. During a session, blood is drawn from and returned to the patient through an extracorporeal circuit, and the pressure profile of that circuit is the primary observable for detecting access complications. Venous needle dislodgement in particular can cause exsanguination within minutes if the venous line pressure drop is not detected.\nConventional pressure sensors used in dialysis machines rely on a disposable dome connected to a strain-gauge transducer. While robust, this arrangement introduces compliance that damps high-frequency pressure transients, and the fluid column adds a hydrostatic offset that depends on the vertical height of the machine relative to the patient. In single-needle dialysis, where arterial and venous flow alternate through the same access, the pressure signal contains a strongly periodic component that further complicates threshold-based alarm logic.\nRecent work on flexible pressure sensors has produced devices with high sensitivity and fast response, but most demonstrations have been limited to robotic tactile sensing or wearable pulse monitoring at much lower pressures than those encountered in an extracorporeal circuit. Whether these devices retain their performance when exposed to flowing blood, systemic anticoagulation, and repeated sterilization is largely unknown.\nWe address this gap with three contributions. First, we design a graphene piezoresistive sensor with a laser-induced graphene (LIG) active layer encapsulated in medical-grade polydimethylsiloxane (PDMS), targeted at the 0-40 kPa range typical of dialysis circuits. Second, we characterize drift, hysteresis, and temperature cross-sensitivity over an 8-hour continuous run. Third, we integrate the sensor into a benchtop single-needle dialysis loop and evaluate its ability to detect needle dislodgement against a reference transducer.\n## 2 Related Work\nFlexible pressure sensing has advanced rapidly along two distinct transduction routes: capacitive and piezoresistive. Capacitive devices offer low hysteresis and low power consumption, and have been demonstrated in electronic skin with detection limits below 1 Pa. However, capacitive sensors are susceptible to parasitic capacitance from nearby conductors, which is a serious concern in a machine environment containing pumps and motors.\nPiezoresistive devices, by contrast, offer simpler readout electronics and higher current drive, at the cost of temperature sensitivity and drift. Laser-induced graphene has emerged as an attractive piezoresistive material because it can be patterned directly on polyimide without lithography, enabling rapid prototyping at low cost. Reported sensitivities range from 0.1 to 1.2 kPa^-1 depending on the microstructure.\nIn the clinical domain, several groups have proposed add-on pressure sensors for dialysis machines. Most rely on external clamp-on transducers that measure tubing deformation rather than intraluminal pressure, and consequently require per-tubing calibration. To our knowledge, no prior work has characterized a graphene piezoresistive sensor under continuous blood-equivalent flow in a single-needle circuit, nor has any study quantified its dislodgement detection latency.\n## 3 Methods\n### 3.1 Sensor fabrication\nThe active layer was produced by CO2 laser ablation of a 125 um polyimide film at 10.6 um wavelength, 4.5 W power, and 12 mm/s scan speed. The resulting laser-induced graphene was encapsulated between two 100 um PDMS layers using a 10:1 base-to-curing-agent ratio, cured at 80 degrees Celsius for 2 hours. Electrodes were formed with silver conductive epoxy and cured at 120 degrees Celsius for 30 minutes.\n### 3.2 Characterization protocol\nSensors were mounted on a calibration manifold and pressurized with a syringe pump at 0.5 kPa/s from 0 to 40 kPa, held for 30 s, then depressurized at the same rate. Each sensor underwent 100 cycles. Drift was measured by holding the sensor at 20 kPa for 8 hours and recording the resistance every 10 s.\n### 3.3 Dialysis loop experiments\nA benchtop single-needle dialysis loop was constructed with a polysulfone dialyzer (1.8 m^2 surface area), a peristaltic blood pump, and a heparinized bovine blood analogue at a hematocrit of 32%. Blood flow was alternated between 200 mL/min and 250 mL/min at a cycle period of 8 s to emulate single-needle operation. A reference transducer with 0.5 mmHg resolution was placed in parallel. Twenty-four runs of 60 minutes each were performed. Needle dislodgement was simulated by opening a bypass valve at a randomly selected time in 12 of the runs.\n### 3.4 Data analysis\nSignals were sampled at 1 kHz and low-pass filtered at 20 Hz. Mean absolute error was computed against the reference transducer after 10 s alignment. Detection latency was defined as the interval from valve opening to the moment the alarm criterion was met, where the criterion was a venous pressure drop exceeding 15 mmHg sustained for 1 s.\n## 4 Results\nThe sensor exhibited a sensitivity of 0.42 kPa^-1 (R^2 = 0.994) over the 0-40 kPa range. Hysteresis at 20 kPa was 3.4% of full scale. Drift over 8 hours at constant 20 kPa was 2.1%. Temperature cross-sensitivity was 0.08 kPa per degree Celsius over the 22-38 degrees Celsius range.\nIn the dialysis loop, mean absolute error across 24 runs was 1.8 mmHg with a standard deviation of 0.6 mmHg. The error increased to 2.6 mmHg at the lowest flow setting. In the 12 dislodgement runs, all events were detected, with a median latency of 4.2 s (IQR 3.6-5.1 s). No false alarms occurred in the 12 control runs.\n## 5 Discussion\nThe measured sensitivity is comparable to previously reported laser-induced graphene sensors and adequate for the pressure range of interest. The drift of 2.1% over 8 hours is the most important limitation for clinical use, since dialysis sessions routinely exceed 3 hours and drift accumulates as a slow offset that threshold-based alarms cannot distinguish from a genuine trend.\nThe temperature cross-sensitivity of 0.08 kPa per degree Celsius is modest but not negligible: a 4 degrees Celsius change in dialysate temperature would produce an apparent pressure shift of 0.32 kPa (2.4 mmHg). We did not implement temperature compensation in this work.\n## 6 Limitations\nFirst, all experiments used a bovine blood analogue rather than patient blood; protein adsorption and thrombus formation on the PDMS surface were not evaluated. Second, the loop did not include the full set of safety interlocks present in a commercial machine, so the alarm latency measured here may not transfer directly to clinical operation. Third, the number of dislodgement events (12) is too small to estimate the tail of the latency distribution. Fourth, sterilization compatibility was not tested beyond three autoclave cycles.\n## 7 Conclusion\nWe demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulated needle dislodgement within a median of 4.2 s. Future work should address drift compensation, surface passivation against protein adsorption, and validation in an animal model.\n## References\n[1] Lee S, Park J. Laser-induced graphene pressure sensors for wearable applications. Nature Electronics, 2020, 3(5): 210-218. doi:10.1038/s41928-020-0401-4\n[2] Chen Y, Wang H, Liu Z. Capacitive pressure sensing for electronic skin. Advanced Materials, 2019, 31(12): 1806123. doi:10.1002/adma.201806123",
+    "document": {
+      "name": "paper.md",
+      "backend": "plain-text",
+      "pages": 1,
+      "blocks": 36,
+      "multi_column_pages": []
+    },
+    "coverage": {
+      "has_title": true,
+      "has_abstract": true,
+      "section_count": 14,
+      "table_count": 0,
+      "formula_count": 0,
+      "figure_count": 0,
+      "reference_count": 2
+    }
+  },
+  "evidence": [
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b0",
+      "section": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+      "quote": "# Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+      "quote_hash": "f66c77ef532d"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b3",
+      "section": "Abstract",
+      "quote": "## Abstract",
+      "quote_hash": "92afeb5d206e"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b5",
+      "section": "Introduction",
+      "quote": "## 1 Introduction",
+      "quote_hash": "dbd59efbde16"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b10",
+      "section": "Related Work",
+      "quote": "## 2 Related Work",
+      "quote_hash": "9cf5bcc12f59"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b14",
+      "section": "Methods",
+      "quote": "## 3 Methods",
+      "quote_hash": "e939f39ce57a"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b15",
+      "section": "Sensor fabrication",
+      "quote": "### 3.1 Sensor fabrication",
+      "quote_hash": "d5a94091bbde"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b17",
+      "section": "Characterization protocol",
+      "quote": "### 3.2 Characterization protocol",
+      "quote_hash": "bf2dbae8a1e7"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b19",
+      "section": "Dialysis loop experiments",
+      "quote": "### 3.3 Dialysis loop experiments",
+      "quote_hash": "a1995cca36b8"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b21",
+      "section": "Data analysis",
+      "quote": "### 3.4 Data analysis",
+      "quote_hash": "2024d64c9923"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b23",
+      "section": "Results",
+      "quote": "## 4 Results",
+      "quote_hash": "487984977609"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b26",
+      "section": "Discussion",
+      "quote": "## 5 Discussion",
+      "quote_hash": "780c7f407b51"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b29",
+      "section": "Limitations",
+      "quote": "## 6 Limitations",
+      "quote_hash": "c4622cc182ad"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b31",
+      "section": "Conclusion",
+      "quote": "## 7 Conclusion",
+      "quote_hash": "234c8fbaf44a"
+    },
+    {
+      "source": "paper.md",
+      "kind": "heading",
+      "confidence": "high",
+      "page": 1,
+      "block_id": "p1-b33",
+      "section": "References",
+      "quote": "## References",
+      "quote_hash": "8fa6c6f1a6f2"
+    }
+  ],
+  "status": "success",
+  "uncertainty": [],
+  "text": "<!-- page 1 -->\n# Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring\nJohn Smith, Maria Garcia\nDepartment of Biomedical Engineering, Tsinghua University, Beijing 100084, China\n## Abstract\nContinuous monitoring of extracorporeal blood pressure is essential for the safe operation of hemodialysis, yet current pressure sensors are bulky, drift-prone, and incompatible with single-needle dialysis circuits. We report a graphene piezoresistive pressure sensor with a sensitivity of 0.42 kPa^-1 over the 0-40 kPa range and a drift of less than 2.1% over 8 hours. The sensor was integrated into a benchtop single-needle dialysis loop and validated against a reference transducer in 24 in vitro runs. Mean absolute error was 1.8 mmHg (SD 0.6), and the sensor detected venous needle dislodgement within 4.2 s (IQR 3.6-5.1 s). These results suggest that graphene piezoresistive sensing is a viable route to low-cost, continuous pressure monitoring in renal replacement therapy.\n## 1 Introduction\nHemodialysis remains the dominant modality for treating end-stage renal disease, with over 2.5 million sessions performed worldwide each year. During a session, blood is drawn from and returned to the patient through an extracorporeal circuit, and the pressure profile of that circuit is the primary observable for detecting access complications. Venous needle dislodgement in particular can cause exsanguination within minutes if the venous line pressure drop is not detected.\nConventional pressure sensors used in dialysis machines rely on a disposable dome connected to a strain-gauge transducer. While robust, this arrangement introduces compliance that damps high-frequency pressure transients, and the fluid column adds a hydrostatic offset that depends on the vertical height of the machine relative to the patient. In single-needle dialysis, where arterial and venous flow alternate through the same access, the pressure signal contains a strongly periodic component that further complicates threshold-based alarm logic.\nRecent work on flexible pressure sensors has produced devices with high sensitivity and fast response, but most demonstrations have been limited to robotic tactile sensing or wearable pulse monitoring at much lower pressures than those encountered in an extracorporeal circuit. Whether these devices retain their performance when exposed to flowing blood, systemic anticoagulation, and repeated sterilization is largely unknown.\nWe address this gap with three contributions. First, we design a graphene piezoresistive sensor with a laser-induced graphene (LIG) active layer encapsulated in medical-grade polydimethylsiloxane (PDMS), targeted at the 0-40 kPa range typical of dialysis circuits. Second, we characterize drift, hysteresis, and temperature cross-sensitivity over an 8-hour continuous run. Third, we integrate the sensor into a benchtop single-needle dialysis loop and evaluate its ability to detect needle dislodgement against a reference transducer.\n## 2 Related Work\nFlexible pressure sensing has advanced rapidly along two distinct transduction routes: capacitive and piezoresistive. Capacitive devices offer low hysteresis and low power consumption, and have been demonstrated in electronic skin with detection limits below 1 Pa. However, capacitive sensors are susceptible to parasitic capacitance from nearby conductors, which is a serious concern in a machine environment containing pumps and motors.\nPiezoresistive devices, by contrast, offer simpler readout electronics and higher current drive, at the cost of temperature sensitivity and drift. Laser-induced graphene has emerged as an attractive piezoresistive material because it can be patterned directly on polyimide without lithography, enabling rapid prototyping at low cost. Reported sensitivities range from 0.1 to 1.2 kPa^-1 depending on the microstructure.\nIn the clinical domain, several groups have proposed add-on pressure sensors for dialysis machines. Most rely on external clamp-on transducers that measure tubing deformation rather than intraluminal pressure, and consequently require per-tubing calibration. To our knowledge, no prior work has characterized a graphene piezoresistive sensor under continuous blood-equivalent flow in a single-needle circuit, nor has any study quantified its dislodgement detection latency.\n## 3 Methods\n### 3.1 Sensor fabrication\nThe active layer was produced by CO2 laser ablation of a 125 um polyimide film at 10.6 um wavelength, 4.5 W power, and 12 mm/s scan speed. The resulting laser-induced graphene was encapsulated between two 100 um PDMS layers using a 10:1 base-to-curing-agent ratio, cured at 80 degrees Celsius for 2 hours. Electrodes were formed with silver conductive epoxy and cured at 120 degrees Celsius for 30 minutes.\n### 3.2 Characterization protocol\nSensors were mounted on a calibration manifold and pressurized with a syringe pump at 0.5 kPa/s from 0 to 40 kPa, held for 30 s, then depressurized at the same rate. Each sensor underwent 100 cycles. Drift was measured by holding the sensor at 20 kPa for 8 hours and recording the resistance every 10 s.\n### 3.3 Dialysis loop experiments\nA benchtop single-needle dialysis loop was constructed with a polysulfone dialyzer (1.8 m^2 surface area), a peristaltic blood pump, and a heparinized bovine blood analogue at a hematocrit of 32%. Blood flow was alternated between 200 mL/min and 250 mL/min at a cycle period of 8 s to emulate single-needle operation. A reference transducer with 0.5 mmHg resolution was placed in parallel. Twenty-four runs of 60 minutes each were performed. Needle dislodgement was simulated by opening a bypass valve at a randomly selected time in 12 of the runs.\n### 3.4 Data analysis\nSignals were sampled at 1 kHz and low-pass filtered at 20 Hz. Mean absolute error was computed against the reference transducer after 10 s alignment. Detection latency was defined as the interval from valve opening to the moment the alarm criterion was met, where the criterion was a venous pressure drop exceeding 15 mmHg sustained for 1 s.\n## 4 Results\nThe sensor exhibited a sensitivity of 0.42 kPa^-1 (R^2 = 0.994) over the 0-40 kPa range. Hysteresis at 20 kPa was 3.4% of full scale. Drift over 8 hours at constant 20 kPa was 2.1%. Temperature cross-sensitivity was 0.08 kPa per degree Celsius over the 22-38 degrees Celsius range.\nIn the dialysis loop, mean absolute error across 24 runs was 1.8 mmHg with a standard deviation of 0.6 mmHg. The error increased to 2.6 mmHg at the lowest flow setting. In the 12 dislodgement runs, all events were detected, with a median latency of 4.2 s (IQR 3.6-5.1 s). No false alarms occurred in the 12 control runs.\n## 5 Discussion\nThe measured sensitivity is comparable to previously reported laser-induced graphene sensors and adequate for the pressure range of interest. The drift of 2.1% over 8 hours is the most important limitation for clinical use, since dialysis sessions routinely exceed 3 hours and drift accumulates as a slow offset that threshold-based alarms cannot distinguish from a genuine trend.\nThe temperature cross-sensitivity of 0.08 kPa per degree Celsius is modest but not negligible: a 4 degrees Celsius change in dialysate temperature would produce an apparent pressure shift of 0.32 kPa (2.4 mmHg). We did not implement temperature compensation in this work.\n## 6 Limitations\nFirst, all experiments used a bovine blood analogue rather than patient blood; protein adsorption and thrombus formation on the PDMS surface were not evaluated. Second, the loop did not include the full set of safety interlocks present in a commercial machine, so the alarm latency measured here may not transfer directly to clinical operation. Third, the number of dislodgement events (12) is too small to estimate the tail of the latency distribution. Fourth, sterilization compatibility was not tested beyond three autoclave cycles.\n## 7 Conclusion\nWe demonstrated a graphene piezoresistive pressure sensor suitable for extracorporeal pressure monitoring, achieving 1.8 mmHg mean absolute error against a reference transducer in a benchtop single-needle dialysis loop and detecting simulated needle dislodgement within a median of 4.2 s. Future work should address drift compensation, surface passivation against protein adsorption, and validation in an animal model.\n## References\n[1] Lee S, Park J. Laser-induced graphene pressure sensors for wearable applications. Nature Electronics, 2020, 3(5): 210-218. doi:10.1038/s41928-020-0401-4\n[2] Chen Y, Wang H, Liu Z. Capacitive pressure sensing for electronic skin. Advanced Materials, 2019, 31(12): 1806123. doi:10.1002/adma.201806123",
+  "outline": [
+    {
+      "title": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+      "level": 1,
+      "page": 1,
+      "block_id": "p1-b0",
+      "children": [
+        "Abstract",
+        "Introduction",
+        "Related Work",
+        "Methods",
+        "Results",
+        "Discussion",
+        "Limitations",
+        "Conclusion",
+        "References"
+      ]
+    },
+    {
+      "title": "Abstract",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b3",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "Introduction",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b5",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "Related Work",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b10",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "Methods",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b14",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring",
+      "children": [
+        "Sensor fabrication",
+        "Characterization protocol",
+        "Dialysis loop experiments",
+        "Data analysis"
+      ]
+    },
+    {
+      "title": "Sensor fabrication",
+      "level": 3,
+      "page": 1,
+      "block_id": "p1-b15",
+      "parent": "Methods"
+    },
+    {
+      "title": "Characterization protocol",
+      "level": 3,
+      "page": 1,
+      "block_id": "p1-b17",
+      "parent": "Methods"
+    },
+    {
+      "title": "Dialysis loop experiments",
+      "level": 3,
+      "page": 1,
+      "block_id": "p1-b19",
+      "parent": "Methods"
+    },
+    {
+      "title": "Data analysis",
+      "level": 3,
+      "page": 1,
+      "block_id": "p1-b21",
+      "parent": "Methods"
+    },
+    {
+      "title": "Results",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b23",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "Discussion",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b26",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "Limitations",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b29",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "Conclusion",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b31",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    },
+    {
+      "title": "References",
+      "level": 2,
+      "page": 1,
+      "block_id": "p1-b33",
+      "parent": "Scalable Graphene-Based Pressure Sensors for Continuous Hemodialysis Monitoring"
+    }
+  ],
+  "citations": [
+    {
+      "index": 1,
+      "text": "[1] Lee S, Park J. Laser-induced graphene pressure sensors for wearable applications. Nature Electronics, 2020, 3(5): 210-218. doi:10.1038/s41928-020-0401-4",
+      "page": 1,
+      "block_id": "p1-b34",
+      "doi": "10.1038/s41928-020-0401-4"
+    },
+    {
+      "index": 2,
+      "text": "[2] Chen Y, Wang H, Liu Z. Capacitive pressure sensing for electronic skin. Advanced Materials, 2019, 31(12): 1806123. doi:10.1002/adma.201806123",
+      "page": 1,
+      "block_id": "p1-b35",
+      "doi": "10.1002/adma.201806123"
+    }
+  ],
+  "materials": [
+    {
+      "name": "paper.md",
+      "backend": "plain-text",
+      "pages": 1,
+      "blocks": 36,
+      "chars": 8628,
+      "multi_column_pages": [],
+      "warnings": []
+    }
+  ],
+  "_contract_notes": [
+    "Fields the pipeline answered with an empty value (distinct from missing): uncertainty"
+  ],
+  "output_contract": {
+    "result": "the main structured result",
+    "evidence": "list of anchors pointing back to the source",
+    "status": "success | partial | stuck | failed",
+    "uncertainty": "what could not be determined"
+  },
+  "change_records": [
+    {
+      "at": "2026-11-23T06:24:57Z",
+      "change": "parsed paper.md with plain-text; 14 sections recovered"
+    }
+  ],
+  "skill": "product-arena-skill",
+  "generated_at": "2026-11-23T06:24:57Z",
+  "self_test": {
+    "fixture": "local smoke fixture supplied with the repository",
+    "is_official_case": false,
+    "note": "shipped as execution evidence for the ARM bundle, not as a prepared answer for any graded case"
+  }
+}

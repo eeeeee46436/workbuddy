@@ -712,12 +712,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:25:05Z",
+      "at": "2026-11-23T06:31:33Z",
       "change": "grouped related work into 1 dimensions; citation density intro=0.0"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:25:05Z",
+  "generated_at": "2026-11-23T06:31:33Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

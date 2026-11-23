@@ -1325,15 +1325,6 @@
           ]
         },
         {
-          "term": "hours",
-          "kp_ids": [
-            "kp002",
-            "kp012",
-            "kp020",
-            "kp021"
-          ]
-        },
-        {
           "term": "sensor",
           "kp_ids": [
             "kp002",
@@ -1352,6 +1343,15 @@
           ]
         },
         {
+          "term": "hours",
+          "kp_ids": [
+            "kp002",
+            "kp012",
+            "kp020",
+            "kp021"
+          ]
+        },
+        {
           "term": "that",
           "kp_ids": [
             "kp004",
@@ -1361,11 +1361,11 @@
           ]
         },
         {
-          "term": "blood",
+          "term": "extracorporeal",
           "kp_ids": [
             "kp001",
             "kp005",
-            "kp013"
+            "kp007"
           ]
         },
         {
@@ -1377,18 +1377,18 @@
           ]
         },
         {
+          "term": "blood",
+          "kp_ids": [
+            "kp001",
+            "kp005",
+            "kp013"
+          ]
+        },
+        {
           "term": "monitoring",
           "kp_ids": [
             "kp001",
             "kp004",
-            "kp007"
-          ]
-        },
-        {
-          "term": "extracorporeal",
-          "kp_ids": [
-            "kp001",
-            "kp005",
             "kp007"
           ]
         },
@@ -1409,6 +1409,14 @@
           ]
         },
         {
+          "term": "sensitivity",
+          "kp_ids": [
+            "kp002",
+            "kp007",
+            "kp019"
+          ]
+        },
+        {
           "term": "piezoresistive",
           "kp_ids": [
             "kp002",
@@ -1417,11 +1425,11 @@
           ]
         },
         {
-          "term": "sensitivity",
+          "term": "mean",
           "kp_ids": [
-            "kp002",
-            "kp007",
-            "kp019"
+            "kp003",
+            "kp016",
+            "kp018"
           ]
         },
         {
@@ -1433,7 +1441,7 @@
           ]
         },
         {
-          "term": "mean",
+          "term": "error",
           "kp_ids": [
             "kp003",
             "kp016",
@@ -1457,14 +1465,6 @@
           ]
         },
         {
-          "term": "error",
-          "kp_ids": [
-            "kp003",
-            "kp016",
-            "kp018"
-          ]
-        },
-        {
           "term": "minutes",
           "kp_ids": [
             "kp006",
@@ -1473,19 +1473,19 @@
           ]
         },
         {
-          "term": "work",
-          "kp_ids": [
-            "kp007",
-            "kp023",
-            "kp027"
-          ]
-        },
-        {
           "term": "most",
           "kp_ids": [
             "kp007",
             "kp020",
             "kp021"
+          ]
+        },
+        {
+          "term": "work",
+          "kp_ids": [
+            "kp007",
+            "kp023",
+            "kp027"
           ]
         },
         {
@@ -1521,19 +1521,19 @@
           ]
         },
         {
-          "term": "were",
-          "kp_ids": [
-            "kp014",
-            "kp015",
-            "kp024"
-          ]
-        },
-        {
           "term": "runs",
           "kp_ids": [
             "kp014",
             "kp015",
             "kp018"
+          ]
+        },
+        {
+          "term": "were",
+          "kp_ids": [
+            "kp014",
+            "kp015",
+            "kp024"
           ]
         },
         {
@@ -1552,17 +1552,17 @@
           ]
         },
         {
-          "term": "operation",
-          "kp_ids": [
-            "kp001",
-            "kp025"
-          ]
-        },
-        {
           "term": "circuits",
           "kp_ids": [
             "kp001",
             "kp009"
+          ]
+        },
+        {
+          "term": "operation",
+          "kp_ids": [
+            "kp001",
+            "kp025"
           ]
         },
         {
@@ -1573,14 +1573,14 @@
           ]
         },
         {
-          "term": "within",
+          "term": "detected",
           "kp_ids": [
             "kp003",
             "kp006"
           ]
         },
         {
-          "term": "detected",
+          "term": "within",
           "kp_ids": [
             "kp003",
             "kp006"
@@ -3477,12 +3477,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:24:59Z",
+      "at": "2026-11-23T06:31:27Z",
       "change": "section-aligned notes for 12 sections; 0 card fields not reported"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:24:59Z",
+  "generated_at": "2026-11-23T06:31:27Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

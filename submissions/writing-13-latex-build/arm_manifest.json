@@ -19,21 +19,21 @@
         "path": "results/result.json",
         "type": "data",
         "format": "json",
-        "checksum_sha256": "c52552b22aa2d5197b3586a59386cb5464fd3e6e3165f130ed1277634401e9dd"
+        "checksum_sha256": "6b02b3c49798e297ac721750bfb19c252c24e69332c583844e9a781dd3427329"
       },
       {
         "id": "run_log",
         "path": "results/run.log",
         "type": "log",
         "format": "txt",
-        "checksum_sha256": "6b8808467bca9da457ebb1ff99e8a3a8e350cb5abdb5e730a8304d81c47c3507"
+        "checksum_sha256": "b54bb27e77966b44cb58f6b826472313c07c8bfa7c394ed0c6ecb2d77b0845f3"
       },
       {
         "id": "trace",
         "path": "trace/trace.jsonl",
         "type": "log",
         "format": "json",
-        "checksum_sha256": "216f1da90aa3d91a801ca38fa95a897d2fb227db4a9268a3de8d1a0901deb093"
+        "checksum_sha256": "f556ba5a50d42a757f892655606317c13c5f3794a3f93891ab9e5b279e81ff21"
       },
       {
         "id": "repair_patches",
@@ -44,9 +44,9 @@
       }
     ],
     "exit_code": 0,
-    "ran_at": "2026-11-23T06:25:07Z",
+    "ran_at": "2026-11-23T06:31:34Z",
     "ran_by": "agent:product-arena-series",
-    "wall_time_s": 0.97
+    "wall_time_s": 0.89
   },
   "expected_outputs": [
     {
@@ -190,11 +190,6 @@
   "trace": "trace/trace.jsonl",
   "handoff": {
     "status": "complete",
-    "modality_coverage": {
-      "execution": true,
-      "characterization": true,
-      "trace": true
-    },
     "next_suggestion": "run against the three official cases"
   },
   "provenance": {

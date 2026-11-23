@@ -621,12 +621,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:25:08Z",
+      "at": "2026-11-23T06:31:35Z",
       "change": "audited main.tex: 9 packages, 6 labels, 6 blocking issues"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:25:08Z",
+  "generated_at": "2026-11-23T06:31:35Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

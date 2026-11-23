@@ -1550,12 +1550,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:25:02Z",
+      "at": "2026-11-23T06:31:30Z",
       "change": "built graph with 22 nodes and 11 evidenced edges; 16 co-occurrence pairs left as candidates"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:25:02Z",
+  "generated_at": "2026-11-23T06:31:30Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

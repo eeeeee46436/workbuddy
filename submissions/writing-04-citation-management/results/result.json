@@ -239,12 +239,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:25:04Z",
+      "at": "2026-11-23T06:31:32Z",
       "change": "audited 2 entries and 2 markers"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:25:04Z",
+  "generated_at": "2026-11-23T06:31:32Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

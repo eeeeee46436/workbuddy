@@ -460,12 +460,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:24:57Z",
+      "at": "2026-11-23T06:31:25Z",
       "change": "parsed paper.md with plain-text; 14 sections recovered"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:24:57Z",
+  "generated_at": "2026-11-23T06:31:25Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

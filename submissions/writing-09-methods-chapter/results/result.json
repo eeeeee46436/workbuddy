@@ -1660,12 +1660,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:25:07Z",
+      "at": "2026-11-23T06:31:34Z",
       "change": "serialised 13 steps and 27 parameters; 2 checklist items missing"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:25:07Z",
+  "generated_at": "2026-11-23T06:31:34Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

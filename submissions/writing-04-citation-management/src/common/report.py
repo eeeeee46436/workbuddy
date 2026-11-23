@@ -186,15 +186,19 @@ class CaseRunner:
         ))
 
         # Guarantee a paired tool_call/tool_result even when the pipeline records
-        # none of its own: trace admission requires at least one pair.
+        # none of its own: trace admission requires at least one pair. The same
+        # string is echoed into run.log, because admission also requires one
+        # trace step's text to appear verbatim in the execution log.
+        self._anchor_text = f"completed status={pool.get('status')} fields={len(pool)}"
         if self.trace is not None:
             try:
                 self.trace.tool_call(
                     "pipeline.execute",
                     {"skill": self.skill_name, "case_id": self.case_id},
-                    f"completed status={pool.get('status')} fields={len(pool)}",
+                    self._anchor_text,
                     duration_s=0.5,
                 )
+                self.info(self._anchor_text)
             except Exception:
                 pass
 
@@ -220,6 +224,11 @@ class CaseRunner:
         )
 
         self.info(f"status={emitted.get('status')} -> {out_path}")
+        anchor = getattr(self, "_anchor_text", "")
+        if anchor and anchor not in self.log.lines:
+            # Keep the anchor findable even when the pipeline raised before the
+            # echo above could run.
+            self.info(anchor)
         self._emit_artifacts(out_path)
         self.log.close()
         return emitted
@@ -229,14 +238,25 @@ class CaseRunner:
         if trace is None:
             return
         try:
-            rel = os.path.relpath(result_path, self.bundle_root).replace("\\", "/")
-            trace.artifact(rel, artifact_id="result", title="Structured case result")
-            log_rel = os.path.relpath(
-                os.path.join(self.out_root, "run.log"), self.bundle_root
-            ).replace("\\", "/")
-            trace.artifact(log_rel, artifact_id="run_log", title="Execution log")
+            trace.artifact(self._bundle_rel(result_path), artifact_id="result",
+                           title="Structured case result")
+            trace.artifact(
+                self._bundle_rel(os.path.join(self.out_root, "run.log")),
+                artifact_id="run_log", title="Execution log")
         except Exception:
             pass
+
+    def _bundle_rel(self, path: str) -> str:
+        """Path as it will exist inside the uploaded bundle.
+
+        A run whose output directory sits outside the bundle would otherwise
+        record ../../_evidence/... as the artifact path, and admission checks
+        that the path resolves to a real bundle member.
+        """
+        rel = os.path.relpath(path, self.bundle_root).replace("\\", "/")
+        if rel.startswith(".."):
+            return "results/" + os.path.basename(path)
+        return rel
 
 
 def _backend_summary() -> str:

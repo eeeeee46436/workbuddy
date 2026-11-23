@@ -7769,12 +7769,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:25:01Z",
+      "at": "2026-11-23T06:31:28Z",
       "change": "58 assertions exported as JSON + N-Quads; 19 clauses rejected as non-claims"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:25:01Z",
+  "generated_at": "2026-11-23T06:31:28Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

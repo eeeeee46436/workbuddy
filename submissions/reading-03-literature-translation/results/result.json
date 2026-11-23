@@ -1609,12 +1609,12 @@
   },
   "change_records": [
     {
-      "at": "2026-11-23T06:24:58Z",
+      "at": "2026-11-23T06:31:26Z",
       "change": "segmented 19 units from paper.md; glossary size 51"
     }
   ],
   "skill": "product-arena-skill",
-  "generated_at": "2026-11-23T06:24:58Z",
+  "generated_at": "2026-11-23T06:31:26Z",
   "self_test": {
     "fixture": "local smoke fixture supplied with the repository",
     "is_official_case": false,

@@ -19,21 +19,21 @@
         "path": "results/result.json",
         "type": "data",
         "format": "json",
-        "checksum_sha256": "870a3a3b5e657d40185a36099e8d4e2843d8b0f4dc2f56abc2d71cf84711dbf9"
+        "checksum_sha256": "95cbb9fef2334652ab36cba3ced7e128209dca7fbc4e9fd641ff5176dfb4a12c"
       },
       {
         "id": "run_log",
         "path": "results/run.log",
         "type": "log",
         "format": "txt",
-        "checksum_sha256": "7963474dd8e602b5650890c26831cad9a3be2007e4395cebec17f3cd89fc8986"
+        "checksum_sha256": "6e41e588cf6dbd5a4b379eefdb0e498c2392239b829a733b67b52fe4864ffedc"
       },
       {
         "id": "trace",
         "path": "trace/trace.jsonl",
         "type": "log",
         "format": "json",
-        "checksum_sha256": "eaea5913b697023306866a8c95cd94a51b01a1335aea347b3f037143be0466e3"
+        "checksum_sha256": "7c6af7742eca5b5a529a79b01e990695ca4340e9a6ec63eff91cd667d73712b9"
       },
       {
         "id": "nanopublications",
@@ -51,9 +51,9 @@
       }
     ],
     "exit_code": 0,
-    "ran_at": "2026-11-23T06:25:00Z",
+    "ran_at": "2026-11-23T06:31:28Z",
     "ran_by": "agent:product-arena-series",
-    "wall_time_s": 0.95
+    "wall_time_s": 0.87
   },
   "expected_outputs": [
     {
@@ -217,11 +217,6 @@
   "trace": "trace/trace.jsonl",
   "handoff": {
     "status": "complete",
-    "modality_coverage": {
-      "execution": true,
-      "characterization": true,
-      "trace": true
-    },
     "next_suggestion": "run against the three official cases"
   },
   "provenance": {

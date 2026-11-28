@@ -1,0 +1,20 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "writing-08-intro-related-work",
+  "innovations": [
+    {
+      "id": "writing-08-intro-related-work-1",
+      "name": "论证链抽取",
+      "mechanism": "把引言拆成背景陈述、缺口陈述、贡献陈述三类，检查三者是否齐备且顺序合理",
+      "observable": "`outline` 中三类节点数量与位置；缺失环节进入 `uncertainty`",
+      "boundary": "修辞判断基于连接词与句法线索，作者用隐含方式表达缺口时可能漏判"
+    },
+    {
+      "id": "writing-08-intro-related-work-2",
+      "name": "相关工作主题聚类",
+      "mechanism": "按方法/对象/结论的共享词把文献分组，组内按时间排序，组间给出差异句",
+      "observable": "`notes` 的分组结构与每组的代表文献",
+      "boundary": "跨学科术语不一致时聚类可能过粗，已在 `uncertainty` 提示人工复核"
+    }
+  ]
+}

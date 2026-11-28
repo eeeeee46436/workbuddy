@@ -1,0 +1,21 @@
+{
+  "note": "Field order and punctuation per style; extend cautiously.",
+  "gb_t_7714_2015": {
+    "journal": "{author}. {title}[J]. {journal}, {year}, {volume}({issue}): {pages}.",
+    "requires": [
+      "author",
+      "title",
+      "journal",
+      "year"
+    ]
+  },
+  "apa_7": {
+    "journal": "{author} ({year}). {title}. {journal}, {volume}({issue}), {pages}.",
+    "requires": [
+      "author",
+      "year",
+      "title",
+      "journal"
+    ]
+  }
+}

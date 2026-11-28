@@ -1,0 +1,20 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "writing-04-citation-management",
+  "innovations": [
+    {
+      "id": "writing-04-citation-management-1",
+      "name": "正文—文献表双向对账",
+      "mechanism": "分别抽取正文引用标记与文献表条目，做集合双向差：被引但缺条目、有条目但未被引，两类分别报告",
+      "observable": "`citations` 中每条带 `status`，两类异常数量可直接统计",
+      "boundary": "作者—年份制下同名同年的多条文献需靠后缀 a/b 区分，缺后缀时只能标为不确定"
+    },
+    {
+      "id": "writing-04-citation-management-2",
+      "name": "GB/T 7714 与 APA 双向转换",
+      "mechanism": "先解析成字段结构再按目标格式重排，避免字符串替换导致的标点错位",
+      "observable": "转换前后字段数一致，差异只体现在分隔符与顺序",
+      "boundary": "非拉丁文作者名的音译规则、以及期刊缩写表未内置，按原文保留并在 `uncertainty` 说明"
+    }
+  ]
+}

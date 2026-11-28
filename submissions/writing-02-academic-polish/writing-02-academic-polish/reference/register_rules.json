@@ -1,0 +1,24 @@
+{
+  "note": "Register baselines per document type; extend as needed.",
+  "journal_article": [
+    "hedged claims",
+    "impersonal voice",
+    "past tense for methods"
+  ],
+  "thesis": [
+    "explicit chapter signposting",
+    "consistent numbering"
+  ],
+  "grant": [
+    "stated significance",
+    "no overclaiming beyond evidence"
+  ],
+  "response_to_reviewers": [
+    "point-by-point",
+    "quotation of reviewer text"
+  ],
+  "abstract": [
+    "no citations",
+    "compressed results"
+  ]
+}

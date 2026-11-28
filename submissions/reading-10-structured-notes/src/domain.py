@@ -647,6 +647,27 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
 
     note_markdown = _note_markdown(title, card, summaries, points, coverage)
 
+    try:
+        runner.deliver(
+            "notes.md", note_markdown if note_markdown.endswith("\n") else note_markdown + "\n",
+            kind="notes",
+            description="Section-aligned notes in reading order, each with page and block anchors",
+        )
+        card_lines = ["# Paper card", ""]
+        for key, value in (card or {}).items():
+            if isinstance(value, list):
+                card_lines.append(f"- **{key}**: " + "；".join(str(v) for v in value))
+            elif value not in (None, ""):
+                card_lines.append(f"- **{key}**: {value}")
+        if len(card_lines) > 2:
+            runner.deliver(
+                "paper-card.md", "\n".join(card_lines) + "\n",
+                kind="card",
+                description="Fixed-field paper card so papers in one field can be compared side by side",
+            )
+    except Exception as exc:
+        runner.info(f"deliverables skipped: {exc}")
+
     return {
         "result": {
             "note_title": title,

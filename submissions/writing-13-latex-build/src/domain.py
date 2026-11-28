@@ -477,6 +477,59 @@ def _patches(issues: List[Dict[str, Any]], cite: Dict[str, Any]) -> List[Dict[st
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_audit(summary: Dict[str, Any]) -> str:
+    """Human-readable audit: issues located to file:line, then the build recipe."""
+    from common import deliverable as dv
+
+    lines = ["# LaTeX audit", "",
+             f"Master file: `{summary.get('master')}` · "
+             f"{summary.get('blocking_issues', 0)} blocking issue(s)", ""]
+
+    issues = summary.get("issues") or []
+    if issues:
+        rows = [[item.get("severity", ""), item.get("kind", ""),
+                 f"{item.get('file', '')}:{item.get('line') or '-'}",
+                 item.get("message", ""), item.get("fix", "")] for item in issues[:80]]
+        lines.append(dv.table_to_markdown(["级别", "类型", "位置", "问题", "修法"], rows,
+                                          "逐条定位到文件与行号"))
+    else:
+        lines.append("_No structural issue was found in the supplied source._")
+
+    patches = summary.get("patches") or []
+    if patches:
+        lines += ["", "## Patches"]
+        for patch in patches[:40]:
+            lines.append(f"- `{patch.get('file')}:{patch.get('line')}` "
+                         f"{patch.get('before', '')} → {patch.get('after', '')}"
+                         f"（{patch.get('rationale', '')}）")
+
+    recipe = summary.get("build_recipe") or {}
+    if recipe:
+        lines += ["", "## Build recipe"]
+        if recipe.get("steps"):
+            for step in recipe["steps"]:
+                lines.append(f"1. `{step}`")
+        if recipe.get("passes"):
+            lines.append(f"- passes: {recipe['passes']}")
+        if recipe.get("tex_distribution"):
+            lines.append(f"- TeX distribution: {recipe['tex_distribution']}")
+
+    packages = summary.get("packages") or []
+    if packages:
+        lines += ["", "## Packages in load order"]
+        lines.append(", ".join(f"`{p.get('name')}`" for p in packages[:60]))
+
+    log = summary.get("log") or {}
+    if log:
+        lines += ["", "## Log triage"]
+        if log.get("root_cause"):
+            lines.append(f"- root cause: {log['root_cause']}")
+        if log.get("cascade"):
+            lines.append(f"- {len(log['cascade'])} further error(s) treated as cascade")
+
+    return "\n".join(lines) + "\n"
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     paths = materials.material_paths(case, runner.task_text)
     assets = _collect_sources(paths)
@@ -745,6 +798,15 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"audited {os.path.basename(main)}: {len(packages)} packages, "
         f"{len(refs['labels'])} labels, {len(blocking)} blocking issues"
     )
+
+    try:
+        runner.deliver(
+            "audit.md", _render_audit(summary),
+            kind="report",
+            description="Issues located to file:line with fixes, package order, build recipe and log triage",
+        )
+    except Exception as exc:
+        runner.info(f"deliverable skipped: {exc}")
 
     return {
         "result": summary,

@@ -422,6 +422,28 @@ def _nquads(nanopubs: List[Dict[str, Any]]) -> str:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_claims(nanopubs: List[Dict[str, Any]]) -> str:
+    """Human-readable claim table; the machine-readable copy is the .nq export."""
+    from common import deliverable as dv
+
+    rows = []
+    for item in nanopubs[:200]:
+        triple = item.get("triple") or {}
+        evidence = item.get("evidence") or {}
+        rows.append([
+            item.get("nanopub_id", ""),
+            (item.get("assertion_text") or "")[:160],
+            f"{triple.get('subject', '')} → {triple.get('relation', '')} → {triple.get('object', '')}"[:160],
+            str(evidence.get("page") or ""),
+            str(evidence.get("block_id") or ""),
+            "hedged" if item.get("hedged") else "",
+        ])
+    table = dv.table_to_markdown(
+        ["id", "断言", "主体→关系→客体", "页", "区块", "限定"], rows,
+        "逐条断言与证据位置；完整结构见 nanopublications.json / .nq")
+    return "# Claims\n\n" + table + "\n"
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -627,6 +649,15 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"{len(merged)} assertions exported as JSON + N-Quads; "
         f"{len(skipped)} clauses rejected as non-claims"
     )
+
+    try:
+        runner.deliver(
+            "claims.md", _render_claims(merged),
+            kind="table",
+            description="Readable claim table; machine-readable form is nanopublications.json/.nq",
+        )
+    except Exception as exc:
+        runner.info(f"deliverable skipped: {exc}")
 
     return {
         "result": {

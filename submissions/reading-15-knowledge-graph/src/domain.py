@@ -650,6 +650,28 @@ def _triples_tsv(graph: Graph) -> str:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_queries(queries: List[Dict[str, Any]]) -> str:
+    """Query report: question, answerability, result subgraph with evidence."""
+    parts: List[str] = ["# Queries against the graph", "",
+                        "Each answer is a subgraph of edges that carry evidence; "
+                        "unanswerable questions say what is missing instead of guessing.", ""]
+    for query in queries:
+        parts.append(f"## {query.get('query_id')} · {query.get('question')}")
+        parts.append("")
+        parts.append(f"answerable: **{'yes' if query.get('answerable') else 'no'}**")
+        parts.append("")
+        for edge in (query.get("subgraph") or [])[:12]:
+            evidence = edge.get("evidence") or {}
+            parts.append(f"- {edge.get('source')} —[{edge.get('relation')}]→ {edge.get('target')}")
+            if evidence:
+                parts.append(f"  `p{evidence.get('page')}` · `{evidence.get('block_id')}` · "
+                             f"“{(evidence.get('quote') or '')[:120]}”")
+        for missing in (query.get("missing") or [])[:6]:
+            parts.append(f"- missing: {missing}")
+        parts.append("")
+    return "\n".join(parts)
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -770,6 +792,15 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"built graph with {len(graph.nodes)} nodes and {len(graph.edges)} evidenced "
         f"edges; {len(graph.candidates)} co-occurrence pairs left as candidates"
     )
+
+    try:
+        runner.deliver(
+            "queries.md", _render_queries(queries),
+            kind="report",
+            description="Answers as evidence-carrying subgraphs, with unanswerable queries explained",
+        )
+    except Exception as exc:
+        runner.info(f"deliverable skipped: {exc}")
 
     return {
         "result": {

@@ -4,9 +4,12 @@ Ten agent skills submitted to the Bohrium product-arena challenges. Each one liv
 in its own directory under `submissions/`, and the platform submission for each
 challenge points back here through that directory's `GITHUB_URL.txt`.
 
-Each directory is one self-contained submission: a `SKILL.md` that tells an agent
-when and how to call it, a runnable entrypoint, and the ARM bundle metadata the
-platform validates.
+Each directory holds exactly what was submitted to the platform: a `SKILL.md` that
+tells an agent when and how to call it, the runnable entrypoint under `src/`, the
+declared example under `examples/`, any lookup tables under `reference/`, and
+`requirements.txt`. Nothing else — no prepared answers, no run logs, no bundle
+metadata. The platform installs the skill at `/skills/weekly-skill` and runs it
+against its own fixed cases, so the published tree contains only skill resources.
 
 Every skill shares one runtime (`src/common/`) and differs only in `src/domain.py`,
 which is where the challenge's actual method lives. That split is deliberate: the
@@ -57,7 +60,17 @@ Standard library only. Optional accelerators (`pymupdf`, `pdfplumber`, `pypdf`,
 
 ## Verification
 
-`results/result.json` and `trace/trace.jsonl` inside each directory come from a local
-self-test on a synthetic fixture supplied with the repository. They are execution
-evidence for the ARM bundle, not answers to any graded case, and every file says so
-in its `self_test` block.
+Each skill ships a synthetic fixture under `examples/` that exercises the interface
+end to end. To check a skill locally:
+
+```bash
+cd reading-10-structured-notes
+CASE_PATH=$PWD/examples/input.example.json OUTPUT_DIR=/tmp/out python3 src/reproduce.py
+python3 -c "import json;d=json.load(open('/tmp/out/result.json'));print(d['status'],len(d))"
+```
+
+The output of that run is intentionally *not* committed: the graded cases are
+supplied by the platform, and shipping a pre-computed answer would misrepresent it
+as a result. Evidence bundles from earlier submission rounds (run logs, traces,
+ARM manifests) are kept under `archive/` for audit only and are not part of any
+skill.

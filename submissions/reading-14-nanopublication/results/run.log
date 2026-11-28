@@ -1,8 +1,0 @@
-[14:31:28] skill=product-arena-skill case_id=case-local-smoke-001
-[14:31:28] contract fields: result, evidence, status, uncertainty
-[14:31:28] backends: pypdf, python_docx
-[14:31:28] building nanopublications from paper.md
-[14:31:28] 58 nanopublications (58 direct evidence), 19 non-claim clauses skipped
-[14:31:28] completed status=success fields=8
-[14:31:28] status=success -> C:\Users\29184\WorkBuddy\2026-11-22-21-16-03\_build\_evidence\reading-14-nanopublication\result.json
-[14:31:28] completed status=success fields=8

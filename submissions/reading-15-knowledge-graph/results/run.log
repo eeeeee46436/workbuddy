@@ -1,8 +1,0 @@
-[14:31:29] skill=product-arena-skill case_id=case-local-smoke-001
-[14:31:29] contract fields: result, evidence, status, uncertainty
-[14:31:30] backends: pypdf, python_docx
-[14:31:30] building knowledge graph from paper.md
-[14:31:30] 22 nodes, 11 edges, 16 co-occurrence candidates, 4/4 queries answerable
-[14:31:30] completed status=success fields=7
-[14:31:30] status=success -> C:\Users\29184\WorkBuddy\2026-11-22-21-16-03\_build\_evidence\reading-15-knowledge-graph\result.json
-[14:31:30] completed status=success fields=7

@@ -27,53 +27,77 @@ HANDOFF_ALLOWED = (STATUS_STUCK, STATUS_PARTIAL, STATUS_FAILED)
 
 
 class RunLog:
-    """Append-only run log, also mirrored to stdout."""
+    """Append-only run log, also mirrored to stdout.
+
+    A read-only output directory must not abort the run: the result JSON is the
+    deliverable, the log is evidence.
+    """
 
     def __init__(self, path: str) -> None:
         self.path = path
-        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         self.lines: List[str] = []
-        self._fh = open(path, "w", encoding="utf-8")
+        self._fh = None
+        try:
+            os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+            self._fh = open(path, "w", encoding="utf-8")
+        except OSError:
+            self._fh = None
 
     def write(self, message: str) -> None:
         stamped = f"[{_dt.datetime.now().strftime('%H:%M:%S')}] {message}"
         self.lines.append(stamped)
-        self._fh.write(stamped + "\n")
-        self._fh.flush()
+        if self._fh is not None:
+            try:
+                self._fh.write(stamped + "\n")
+                self._fh.flush()
+            except OSError:
+                self._fh = None
         print(stamped)
 
     def close(self) -> None:
+        if self._fh is None:
+            return
         try:
             self._fh.close()
         except Exception:
             pass
+        self._fh = None
 
 
 def resolve_output_root(explicit: Optional[str] = None) -> str:
-    """Prefer /app/output when it exists, else fall back to a local directory."""
-    candidates = []
+    """Prefer /app/output on the grading image; create it rather than silently
+    falling back to a relative directory the evaluator never reads."""
+    candidates: List[str] = []
     if explicit:
         candidates.append(explicit)
     candidates.extend(("/app/output", "output", "./output"))
     for path in candidates:
         if os.path.isdir(path):
             return path
-    target = explicit or "output"
-    os.makedirs(target, exist_ok=True)
-    return target
+    for path in candidates:
+        try:
+            os.makedirs(path, exist_ok=True)
+            return path
+        except OSError:
+            continue
+    return explicit or "output"
 
 
 def resolve_work_root(explicit: Optional[str] = None) -> str:
-    candidates = []
+    candidates: List[str] = []
     if explicit:
         candidates.append(explicit)
     candidates.extend(("/app/work", "work", "./work"))
     for path in candidates:
         if os.path.isdir(path):
             return path
-    target = explicit or "work"
-    os.makedirs(target, exist_ok=True)
-    return target
+    for path in candidates:
+        try:
+            os.makedirs(path, exist_ok=True)
+            return path
+        except OSError:
+            continue
+    return explicit or "work"
 
 
 def now_iso() -> str:

@@ -1,8 +1,0 @@
-[14:31:25] skill=product-arena-skill case_id=case-local-smoke-001
-[14:31:25] contract fields: result, evidence, status, uncertainty
-[14:31:25] backends: pypdf, python_docx
-[14:31:25] materials: paper.md
-[14:31:25] primary backend=plain-text pages=1
-[14:31:25] completed status=success fields=12
-[14:31:25] status=success -> C:\Users\29184\WorkBuddy\2026-11-22-21-16-03\_build\_evidence\reading-01-document-parsing\result.json
-[14:31:25] completed status=success fields=12

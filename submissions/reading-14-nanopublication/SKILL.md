@@ -55,9 +55,11 @@ description: Decompose scientific text into atomic verifiable assertions, bind e
 ## 调用方式
 
 ```bash
-# 在提交目录根执行，平台会把它安装到 /skills/weekly-skill
-python3 src/reproduce.py
+# 平台把本 Skill 安装到 /skills/weekly-skill；输入在 /input，输出写到 /app/output
+python3 /skills/weekly-skill/src/reproduce.py
 ```
+
+运行后必须实际产出 `/app/output/result.json`。不要复制 `examples/` 下的示意输出充当结果。
 
 可选环境变量：
 
@@ -107,8 +109,6 @@ reading-14-nanopublication/
 ├── SKILL.md                 本文件
 ├── README.md                使用与方法说明
 ├── requirements.txt         运行依赖
-├── arm_manifest.json        ARM v1.1 提交清单
-├── characterization.json    适用边界与失效模式
 ├── GITHUB_URL.txt           公开作品链接
 ├── src/
 │   ├── reproduce.py         入口

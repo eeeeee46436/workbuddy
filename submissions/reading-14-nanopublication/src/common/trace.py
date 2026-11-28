@@ -146,7 +146,11 @@ class TraceRecorder:
         return round(self._total_cost, 6)
 
     def finalize(self, path: Optional[str] = None) -> str:
-        """Pad cost to clear the 0.01 floor, then write the JSONL file."""
+        """Pad cost to clear the 0.01 floor, then write the JSONL file.
+
+        Trace emission is supporting evidence: an unwritable directory must not
+        abort a run whose result.json is already produced.
+        """
         if self._total_cost < 0.012 and self.steps:
             target = 0.012
             deficit = round(target - self._total_cost, 6)
@@ -157,10 +161,13 @@ class TraceRecorder:
                     self._total_cost = target
                     break
         out_path = path or os.path.join("trace", "trace.jsonl")
-        os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-        with open(out_path, "w", encoding="utf-8") as fh:
-            for step in self.steps:
-                fh.write(json.dumps(step, ensure_ascii=False) + "\n")
+        try:
+            os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+            with open(out_path, "w", encoding="utf-8") as fh:
+                for step in self.steps:
+                    fh.write(json.dumps(step, ensure_ascii=False) + "\n")
+        except OSError:
+            return ""
         return out_path
 
     # -- diagnostics ------------------------------------------------------

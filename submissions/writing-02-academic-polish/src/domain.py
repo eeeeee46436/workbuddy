@@ -99,6 +99,49 @@ def _split_units(doc: Any) -> List[Dict[str, Any]]:
     return units
 
 
+_UNIT_GAP = re.compile(r"(?<=\d)(?=(?:mA|mV|kV|V|K|nm|µm|um|mL|mg|kg|Hz|rpm|h|min|s|Pa|MPa|GPa|wt%|at%)\b)")
+_ET_AL = re.compile(r"\bet al\b(?!\.)")
+_CITE_GAP = re.compile(r"\[\s+(\d)")
+_TERM_BOUNDARY = ""
+
+
+def _apply_terminology(text: str, terminology: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
+    """Unify every surface form onto the recommended one, and record the swap.
+
+    The glossary is only useful if it is enforced; a table that merely notes
+    "materials/Materials" leaves the manuscript inconsistent.
+    """
+    changes: List[Dict[str, Any]] = []
+    out = text
+    for entry in terminology:
+        recommended = (entry.get("recommended") or "").strip()
+        if not recommended:
+            continue
+        for form in entry.get("forms") or []:
+            variant = (form.get("form") or "").strip()
+            if not variant or variant == recommended:
+                continue
+            # A capitalised form at the start of a sentence is correct English,
+            # not an inconsistency. Case-only differences are left to the author
+            # instead of being forced onto one spelling.
+            if variant.lower() == recommended.lower():
+                continue
+            pattern = re.compile(r"(?<![\w-])" + re.escape(variant) + r"(?![\w-])")
+            if not pattern.search(out):
+                continue
+            count = len(pattern.findall(out))
+            out = pattern.sub(recommended, out)
+            changes.append({
+                "before": variant,
+                "after": recommended,
+                "reason": f"terminology: {entry.get('concept')} must keep one surface form",
+                "risk": "none",
+                "type": "terminology",
+                "occurrences": count,
+            })
+    return out, changes
+
+
 def _mechanical_fixes(text: str) -> Tuple[str, List[Dict[str, Any]]]:
     """Apply only low-risk fixes and record each one."""
     changes: List[Dict[str, Any]] = []
@@ -126,6 +169,27 @@ def _mechanical_fixes(text: str) -> Tuple[str, List[Dict[str, Any]]]:
     if fixed != out:
         changes.append({"before": "<repeated word>", "after": "<single occurrence>",
                         "reason": "duplicate word", "risk": "none"})
+        out = fixed
+
+    fixed = _UNIT_GAP.sub(" ", out)
+    if fixed != out:
+        changes.append({"before": "<number attached to unit>", "after": "<number unit>",
+                        "reason": "insert the space between value and SI unit",
+                        "risk": "none", "type": "typography"})
+        out = fixed
+
+    fixed = _ET_AL.sub("et al.", out)
+    if fixed != out:
+        changes.append({"before": "et al", "after": "et al.",
+                        "reason": "abbreviation takes a full stop", "risk": "none",
+                        "type": "typography"})
+        out = fixed
+
+    fixed = _CITE_GAP.sub(r"[\1", out)
+    if fixed != out:
+        changes.append({"before": "[ 1]", "after": "[1]",
+                        "reason": "citation marker spacing", "risk": "none",
+                        "type": "typography"})
         out = fixed
 
     return out, changes
@@ -265,6 +329,129 @@ def _semantic_delta(before: str, after: str) -> List[Dict[str, Any]]:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_changes(units: List[Dict[str, Any]], changes: List[Dict[str, Any]],
+                    suggestions: List[Dict[str, Any]]) -> str:
+    """Sentence-level change log: what changed, why, and what still needs a human."""
+    from common import deliverable as dv
+
+    by_unit: Dict[str, List[Dict[str, Any]]] = {}
+    for change in changes:
+        by_unit.setdefault(change.get("unit_id") or "-", []).append(change)
+
+    lines = ["# Change log", "",
+             "Every applied edit is listed against the sentence it changed. "
+             "Suggestions were deliberately **not** applied: they need the author's decision.", ""]
+
+    applied = [u for u in units if u.get("changed")]
+    lines.append(f"Applied edits: **{len(applied)} of {len(units)} units**. "
+                 f"Suggestions for review: **{len(suggestions)}**.")
+    lines.append("")
+
+    if applied:
+        lines += ["## Applied edits", ""]
+        for unit in applied:
+            lines.append(f"### {unit['unit_id']} · p{unit.get('page')} · {unit.get('section') or ''}")
+            lines.append("")
+            lines.append("**原文**")
+            lines.append("")
+            lines.append("> " + (unit.get("before") or "").replace("\n", " "))
+            lines.append("")
+            lines.append("**改文**")
+            lines.append("")
+            lines.append("> " + (unit.get("after") or "").replace("\n", " "))
+            lines.append("")
+            types = sorted({c.get("type") or c.get("reason", "") for c in by_unit.get(unit["unit_id"], [])})
+            if types:
+                lines.append("修改类型：" + "、".join(t for t in types if t))
+                lines.append("")
+    else:
+        lines += ["## Applied edits", "", "_No unit required a deterministic edit._", ""]
+
+    if changes:
+        lines += ["## Edit inventory", "",
+                  "| 类型 | 原 | 改 | 理由 | 次数 |", "|---|---|---|---|---:|"]
+        seen: Dict[tuple, int] = {}
+        for change in changes:
+            key = (change.get("type") or "mechanical", change.get("before", ""),
+                   change.get("after", ""), change.get("reason", ""))
+            seen[key] = seen.get(key, 0) + int(change.get("occurrences") or 1)
+        for (kind, before, after, reason), count in seen.items():
+            lines.append(f"| {kind} | `{before}` | `{after}` | {reason} | {count} |")
+        lines.append("")
+
+    if suggestions:
+        lines += ["## Suggestions (not applied)", ""]
+        for item in suggestions[:60]:
+            lines.append(f"- **{item.get('unit_id')}** p{item.get('page')} · "
+                         f"{item.get('kind') or item.get('type') or 'review'} · "
+                         f"{item.get('reason') or item.get('message') or ''}")
+        lines.append("")
+
+    return "\n".join(lines)
+
+
+def _render_terminology(terminology: List[Dict[str, Any]]) -> str:
+    from common import deliverable as dv
+
+    rows = []
+    for entry in terminology:
+        forms = "；".join(f"{f.get('form')} ×{f.get('count')}" for f in entry.get("forms") or [])
+        rows.append([entry.get("concept", ""), forms,
+                     entry.get("recommended", ""), entry.get("reason", "")])
+    table = dv.table_to_markdown(["概念", "出现形式", "统一为", "依据"], rows,
+                                 "术语表：出现形式已统一为推荐写法")
+    return "# Terminology\n\n" + table + "\n"
+
+
+def _read_edits(runner: Any) -> Dict[str, Dict[str, Any]]:
+    """Agent-produced rewrites: {unit_id: {text, reason}} or {unit_id: text}."""
+    import json as _json
+    import os as _os
+
+    candidates = [
+        _os.path.join(runner.work_root, "edits.json"),
+        _os.path.join(runner.work_root, "output", "edits.json"),
+        "edits.json",
+    ]
+    for path in candidates:
+        if not _os.path.isfile(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8") as fh:
+                data = _json.load(fh)
+        except Exception as exc:
+            runner.info(f"failed to read {path}: {exc}")
+            continue
+        if not isinstance(data, dict):
+            continue
+        out: Dict[str, Dict[str, Any]] = {}
+        for key, value in data.items():
+            if isinstance(value, str) and value.strip():
+                out[str(key)] = {"text": value.strip(), "reason": ""}
+            elif isinstance(value, dict) and str(value.get("text") or "").strip():
+                out[str(key)] = {"text": str(value["text"]).strip(),
+                                 "reason": str(value.get("reason") or "")}
+        if out:
+            runner.info(f"loaded {len(out)} rewrites from {path}")
+            return out
+    return {}
+
+
+def _semantic_guard(before: str, after: str) -> List[str]:
+    """Reject a rewrite that quietly changes facts, citations or claim strength."""
+    problems: List[str] = []
+    old, new = _semantic_snapshot(before), _semantic_snapshot(after)
+    for aspect in ("numbers", "citations", "citations_brackets"):
+        if aspect in old and aspect in new and old[aspect] != new[aspect]:
+            problems.append(f"{aspect} changed")
+    if old.get("negations") != new.get("negations"):
+        problems.append("negation count changed")
+    if old.get("weak_claims") is not None and new.get("weak_claims") is not None:
+        if new["weak_claims"] < old["weak_claims"] and new.get("strong_claims", 0) > old.get("strong_claims", 0):
+            problems.append("hedge weakened into a strong claim")
+    return problems
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -290,10 +477,41 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     changes: List[Dict[str, Any]] = []
     suggestions: List[Dict[str, Any]] = []
     revised_units: List[Dict[str, Any]] = []
+    terminology = _terminology_consistency(units)
+    edits = _read_edits(runner)
+    if edits:
+        runner.info(f"applying {len(edits)} agent rewrites under semantic guard")
 
     for unit in units:
         fixed, mechanical = _mechanical_fixes(unit["text"])
+        # Terminology unification is deterministic and reversible, so it is
+        # applied rather than only suggested: that is the difference between a
+        # glossary and a maintained manuscript.
+        fixed, term_changes = _apply_terminology(fixed, terminology)
+        mechanical.extend(term_changes)
         issues = _sentence_issues(fixed)
+
+        rewrite = edits.get(unit["unit_id"])
+        if rewrite:
+            problems = _semantic_guard(unit["text"], rewrite["text"])
+            if problems:
+                # A rewrite that alters a number or a hedge is not a polish; it is
+                # a different claim. Keep the original and say why it was refused.
+                suggestions.append({
+                    "unit_id": unit["unit_id"], "page": unit["page"],
+                    "section": unit["section"], "kind": "rewrite_rejected",
+                    "reason": "; ".join(problems),
+                    "candidate": rewrite["text"][:400],
+                    "risk": "high",
+                })
+            else:
+                mechanical.append({
+                    "before": unit["text"][:200], "after": rewrite["text"][:200],
+                    "reason": rewrite.get("reason") or "agent rewrite accepted after semantic guard",
+                    "risk": "none", "type": "rewrite",
+                    "unit_id": unit["unit_id"], "page": unit["page"],
+                })
+                fixed = rewrite["text"]
 
         for change in mechanical:
             change["unit_id"] = unit["unit_id"]
@@ -314,8 +532,6 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
             "changed": fixed != unit["text"],
             "suggestion_count": len(issues),
         })
-
-    terminology = _terminology_consistency(units)
 
     before_text = "\n".join(u["text"] for u in units)
     after_text = "\n".join(u["after"] for u in revised_units)
@@ -362,6 +578,26 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"polished {len(units)} units; {len(changes)} auto-fixable, "
         f"{len(suggestions)} need judgement"
     )
+
+    try:
+        runner.deliver(
+            "revised.md", after_text, kind="manuscript",
+            description="Full polished text with every applied edit already in place",
+        )
+        runner.deliver(
+            "changes.md",
+            _render_changes(revised_units, changes, suggestions),
+            kind="change-log",
+            description="Sentence-level before/after with edit type, reason and unapplied suggestions",
+        )
+        if terminology:
+            runner.deliver(
+                "terminology.md", _render_terminology(terminology),
+                kind="glossary",
+                description="Terminology unified across the manuscript",
+            )
+    except Exception as exc:
+        runner.info(f"deliverables skipped: {exc}")
 
     return {
         "result": {

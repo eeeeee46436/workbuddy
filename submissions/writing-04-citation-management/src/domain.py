@@ -158,6 +158,24 @@ def _parse_bib_file(path: str, runner: Any) -> List[Dict[str, Any]]:
     return entries
 
 
+_QUOTED_TITLE = re.compile(r"[\u201c\"\u2018'](?P<title>[^\u201d\"\u2019']{4,300})[\u201d\"\u2019']")
+
+
+def _split_authors_title(body: str) -> Tuple[str, str]:
+    """Separate the author block from a quoted title.
+
+    Most styles put the title in quotes and the authors before it, so splitting
+    on the first full stop turns "J. Smith, A. Rahman, \"Title\"" into the author
+    "J" — wrong, and wrong in a way a reviewer notices immediately.
+    """
+    match = _QUOTED_TITLE.search(body)
+    if match:
+        authors = body[:match.start()].strip().rstrip(",.;: ")
+        title = match.group("title").strip().rstrip(",.;: ")
+        return authors, title
+    return "", ""
+
+
 def _entry_from_text(
     index: int,
     text: str,
@@ -172,18 +190,30 @@ def _entry_from_text(
     body = _DOI.sub(" ", text)
     year_match = _YEAR.search(body)
     pages_match = re.search(r"(?:^|[:,]\s*)(\d{1,5})\s*[-–—]\s*(\d{1,5})(?:\s*$|[.,;])", body)
+    quoted_authors, quoted_title = _split_authors_title(body)
+    journal = _guess_journal(body)
+    volume = _guess_volume(body)
+    page_range = (f"{pages_match.group(1)}-{pages_match.group(2)}"
+                  if pages_match else "")
+    if not volume:
+        # Article-number style: "2021, 482, 228901" has no page range.
+        tail = re.search(r"(?:19|20)\d{2}\s*,\s*(\d{1,4})\s*,\s*(\d{1,7})", body)
+        if tail:
+            volume = tail.group(1)
+            page_range = page_range or tail.group(2)
+    entry_type = "article" if journal else "unknown"
     return {
         "index": index,
         "declared_index": declared_index,
         "key": None,
-        "type": "unknown",
+        "type": entry_type,
         "raw": structure.clip(text, 600),
-        "authors": body.split(".")[0][:200],
-        "title": _guess_title(body),
-        "journal": _guess_journal(body),
+        "authors": quoted_authors[:300] if quoted_authors else body.split(".")[0][:200],
+        "title": quoted_title or _guess_title(body),
+        "journal": journal,
         "year": year_match.group(0) if year_match else "",
-        "volume": _guess_volume(body),
-        "pages": f"{pages_match.group(1)}-{pages_match.group(2)}" if pages_match else "",
+        "volume": volume,
+        "pages": page_range,
         "doi": doi,
         "page": page,
         "block_id": block_id,
@@ -208,14 +238,20 @@ def _guess_title(text: str) -> str:
 
 
 def _guess_journal(text: str) -> str:
+    # GB/T 7714 marks the venue with [J]; converted PDFs usually italicise it.
     match = re.search(r"\[J\]\.?\s*([^,]+)", text)
     if match:
         return match.group(1).strip()
+    italic = re.search(r"\*([^*]{3,90})\*", text)
+    if italic:
+        return italic.group(1).strip()
 
     parts = [p.strip() for p in re.split(r"\.\s+|,\s+", text) if p.strip()]
     for part in parts:
+        # A fragment that opens a quotation is the title, not the venue.
+        if part[:1] in ("\u201c", "\u2018", "\"", "'"):
+            continue
         if len(part) <= 90 and _JOURNAL_HINT.search(part):
-            # Trim a trailing year from the venue fragment.
             return re.sub(r"\s+(19|20)\d{2}.*$", "", part).strip()
     return ""
 
@@ -397,6 +433,121 @@ def _to_apa(entry: Dict[str, Any]) -> str:
 
 # --------------------------------------------------------------------- pipeline
 
+def _style_label(style: str) -> str:
+    return {"gbt7714": "GB/T 7714", "apa": "APA", "numeric": "numeric"}.get(style, "GB/T 7714-style")
+
+
+def _format_entry(entry: Dict[str, Any], style: str) -> str:
+    """One bibliography line, built only from fields the entry actually has."""
+    authors = (entry.get("authors") or "").strip().rstrip(".,")
+    title = (entry.get("title") or "").strip().rstrip(".,")
+    journal = (entry.get("journal") or "").strip()
+    year = (entry.get("year") or "").strip()
+    volume = (entry.get("volume") or "").strip()
+    pages = (entry.get("pages") or "").strip()
+    doi = (entry.get("doi") or "").strip()
+    index = entry.get("index")
+
+    if style == "apa":
+        parts = [f"{authors} ({year})." if authors else f"({year})."]
+        if title:
+            parts.append(f"{title}.")
+        tail = ", ".join(bit for bit in (journal, volume, pages) if bit)
+        if tail:
+            parts.append(tail + ".")
+    else:
+        parts = []
+        if authors:
+            parts.append(f"{authors}.")
+        if title:
+            marker = "[J]" if journal else "[R]" if entry.get("type") == "report" else ""
+            parts.append(f"{title}{marker}.")
+        tail = ", ".join(bit for bit in (journal, year) if bit)
+        if volume:
+            tail = f"{tail}, {volume}" if tail else volume
+        if pages:
+            tail = f"{tail}: {pages}" if tail else pages
+        if tail:
+            parts.append(tail + ".")
+    if doi:
+        parts.append(f"DOI: {doi}.")
+    body = " ".join(part for part in parts if part).strip()
+    return f"[{index}] {body}" if index is not None else body
+
+
+def _render_references(entries: List[Dict[str, Any]], style: str,
+                       verification: Dict[str, Any]) -> str:
+    from common import deliverable as dv
+
+    lines = [f"# Bibliography ({_style_label(style)})", "",
+             "Regenerated from the entries found in the manuscript. Fields the source "
+             "did not supply are left empty rather than filled from memory.", ""]
+    for entry in entries:
+        lines.append(_format_entry(entry, style))
+        lines.append("")
+    incomplete = verification.get("incomplete_entries") or []
+    if incomplete:
+        lines += ["## Entries missing required fields", ""]
+        for item in incomplete[:40]:
+            lines.append(f"- [{item.get('index')}] missing: "
+                         + ", ".join(item.get("missing") or []))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _render_citation_map(entries: List[Dict[str, Any]],
+                         in_text: List[Dict[str, Any]],
+                         link_issues: List[Dict[str, Any]]) -> str:
+    from common import deliverable as dv
+
+    by_index = {entry.get("index"): entry for entry in entries}
+    rows = []
+    for citation in in_text[:200]:
+        targets = citation.get("resolved") or citation.get("indices") or []
+        if not isinstance(targets, list):
+            targets = [targets]
+        for target in targets:
+            entry = by_index.get(target) or {}
+            rows.append([
+                str(citation.get("marker") or citation.get("raw") or ""),
+                str(citation.get("page") or ""),
+                str(target),
+                (entry.get("authors") or "")[:60],
+                (entry.get("year") or ""),
+                "matched" if entry else "missing entry",
+            ])
+    table = dv.table_to_markdown(
+        ["正文标记", "页码", "条目号", "作者", "年份", "状态"], rows,
+        "正文引用与文献表的逐条对照")
+    lines = ["# Citation map", "", table, ""]
+    if link_issues:
+        lines += ["## Issues", ""]
+        for issue in link_issues[:60]:
+            lines.append(f"- {json.dumps(issue, ensure_ascii=False)[:220]}")
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _render_bib(entries: List[Dict[str, Any]]) -> str:
+    """BibTeX built from parsed fields, with a stable synthetic key."""
+    out: List[str] = []
+    for entry in entries:
+        authors = (entry.get("authors") or "").strip()
+        first = re.split(r"[,\s]+", authors)[-1] if authors else "ref"
+        key = re.sub(r"[^A-Za-z]", "", first) or "ref"
+        year = (entry.get("year") or "").strip() or "n.d."
+        out.append(f"@article{{{key}{year}{entry.get('index')},")
+        for field, value in (("author", authors), ("title", entry.get("title")),
+                             ("journal", entry.get("journal")), ("year", entry.get("year")),
+                             ("volume", entry.get("volume")), ("pages", entry.get("pages")),
+                             ("doi", entry.get("doi"))):
+            if value:
+                out.append(f"  {field} = {{{value}}},")
+        out.append("}")
+        out.append("")
+    return "\n".join(out)
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -501,6 +652,33 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"{len(issues)} link issues, {len(duplicates)} duplicate groups",
     )
     runner.note_change(f"audited {len(entries)} entries and {len(citations)} markers")
+
+    try:
+        incomplete = [
+            {"index": v.get("index"),
+             "missing": v.get("missing_fields") or v.get("missing") or []}
+            for v in verification
+            if v.get("verdict") != "structurally_complete"
+        ]
+        runner.deliver(
+            "references.md", _render_references(entries, style,
+                                                {"incomplete_entries": incomplete}),
+            kind="bibliography",
+            description="Rebuilt bibliography with per-entry field completeness",
+        )
+        runner.deliver(
+            "citation-map.md", _render_citation_map(entries, citations, issues),
+            kind="audit",
+            description="Every in-text marker mapped to its entry, unresolved ones flagged",
+        )
+        if entries:
+            runner.deliver(
+                "references.bib", _render_bib(entries),
+                kind="bibtex",
+                description="BibTeX generated from parsed fields only",
+            )
+    except Exception as exc:
+        runner.info(f"deliverables skipped: {exc}")
 
     return {
         "result": {

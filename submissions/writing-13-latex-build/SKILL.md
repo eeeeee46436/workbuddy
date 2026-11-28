@@ -1,5 +1,5 @@
 ---
-name: latex-authoring-build
+name: writing-13-latex-build
 description: "Author and repair LaTeX projects: source structure and package order, math and theorem environments, wide tables and floats, citation and cross-reference resolution, template adaptation, and compile-error triage."
 ---
 
@@ -74,6 +74,7 @@ python3 /skills/weekly-skill/src/reproduce.py
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
+| `WORK_DIR` | 工作目录（默认 `/app/work`），回填译文等中间产物放这里 |
 | `BUNDLE_ROOT` | trace 中产物路径的相对基准（默认当前目录） |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 | `SKILL_NAME` | 覆盖日志中的 Skill 名 |

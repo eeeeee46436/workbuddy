@@ -36,7 +36,10 @@ _IMPORTANCE = re.compile(
 )
 _LIMITATION = re.compile(
     r"\b(however|limitation|limited|suffer(?:s)? from|fail(?:s)? to|"
-    r"cannot|unable|remains unclear|lack(?:s)?|但|然而|局限|不足|未能)\b",
+    r"cannot|unable|remains? unclear|remain(?:s)? open|lack(?:s)?|"
+    r"largely unknown|few (?:studies|reports?)|not (?:been )?(?:resolved|reported)|"
+    r"to be (?:tested|determined)|unclear|unknown|"
+    r"但|然而|局限|不足|未能|尚不清楚|仍有待)\b",
     re.IGNORECASE,
 )
 # Contribution claims are usually enumerated ("First, we design ... Second, we
@@ -225,6 +228,94 @@ def _citation_coverage(group: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_introduction(background: List[Dict[str, Any]],
+                         grouped: List[Dict[str, Any]],
+                         gaps: List[Dict[str, Any]],
+                         contributions: List[Dict[str, Any]],
+                         coverage: Dict[str, Any]) -> str:
+    """Assemble a four-part introduction draft from evidenced material.
+
+    Every sentence keeps its page and block, and parts the paper does not supply
+    are marked as missing rather than written from general knowledge.
+    """
+    from common import deliverable as dv
+
+    parts: List[str] = []
+    parts.append("# Introduction and related work (draft)")
+    parts.append("Built from the manuscript's own statements. Each item carries the page "
+                 "and block it came from, so a reviewer can check it before accepting.")
+
+    parts.append("## 1 Background")
+    if background:
+        for item in background:
+            tag = ", ".join(item.get("tags") or []) or "background"
+            parts.append(f"- {item.get('text', '').strip()}  \n"
+                         f"  `p{item.get('page')}` · `{item.get('block_id')}` · `{tag}`")
+    else:
+        parts.append("_No background sentence was extracted; the paper may open directly "
+                     "with related work, or the introduction heading was not detected._")
+
+    parts.append("## 2 Related work, grouped by comparison dimension")
+    if grouped:
+        for group in grouped:
+            dimension = group.get("dimension") or "unclassified"
+            parts.append(f"### {dimension} ({group.get('count', len(group.get('items') or []))} works)")
+            for item in group.get("items") or []:
+                cites = ", ".join(item.get("citations") or []) or "no citation marker"
+                parts.append(f"- {item.get('text', '').strip()}  \n"
+                             f"  `p{item.get('page')}` · `{item.get('block_id')}` · {cites}")
+    else:
+        parts.append("_No related-work sentences were found under a related-work heading._")
+
+    parts.append("## 3 Research gap")
+    if gaps:
+        for gap in gaps:
+            parts.append(f"- {gap.get('statement', '').strip()}  \n"
+                         f"  `p{gap.get('page')}` · `{gap.get('block_id')}` · "
+                         f"citation: {'yes' if gap.get('has_citation') else 'no'}")
+    else:
+        parts.append("_No gap statement matched the limitation patterns; this section must be "
+                     "written by the author rather than inferred._")
+
+    parts.append("## 4 Contributions")
+    if contributions:
+        for item in contributions:
+            support = item.get("supported")
+            verdict = {True: "supported by body", False: "not found in body",
+                       None: "not checkable from text"}.get(support, "unknown")
+            parts.append(f"- {item.get('claim', '').strip()}  \n"
+                         f"  `p{item.get('page')}` · `{item.get('block_id')}` · {verdict}")
+    else:
+        parts.append("_No contribution sentence was detected._")
+
+    intro = (coverage or {}).get("introduction") or {}
+    if intro:
+        parts.append("## Citation coverage")
+        parts.append(f"- introduction: {intro.get('cited')}/{intro.get('sentences')} sentences "
+                     f"carry a citation (density {intro.get('density')})")
+
+    return "\n\n".join(parts) + "\n"
+
+
+def _agent_draft(runner: Any) -> str:
+    """Accept an author/agent-written introduction if one was supplied."""
+    import os as _os
+
+    for path in (_os.path.join(runner.work_root, "introduction.md"),
+                 _os.path.join(runner.work_root, "output", "introduction.md"),
+                 "introduction.md"):
+        if _os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    text = fh.read().strip()
+            except OSError:
+                continue
+            if text:
+                runner.info(f"using agent draft from {path}")
+                return text
+    return ""
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -314,6 +405,24 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"grouped related work into {len(grouped)} dimensions; "
         f"citation density intro={coverage['introduction']['density']}"
     )
+
+    try:
+        draft = _agent_draft(runner)
+        if draft:
+            runner.deliver(
+                "introduction.md",
+                "# Introduction and related work\n\n" + draft + "\n",
+                kind="manuscript",
+                description="Author/agent draft accepted as the deliverable",
+            )
+        runner.deliver(
+            "introduction-draft.md",
+            _render_introduction(background, grouped, gaps, contributions, coverage),
+            kind="draft",
+            description="Four-part draft assembled from evidenced sentences, with gaps marked",
+        )
+    except Exception as exc:
+        runner.info(f"deliverables skipped: {exc}")
 
     return {
         "result": {

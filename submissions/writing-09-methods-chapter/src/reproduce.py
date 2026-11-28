@@ -33,6 +33,7 @@ def main() -> int:
     case_path = os.environ.get("CASE_PATH") or None
     out_root = os.environ.get("OUTPUT_DIR") or None
     bundle_root = os.environ.get("BUNDLE_ROOT") or os.getcwd()
+    work_root = os.environ.get("WORK_DIR") or None
     want_trace = os.environ.get("NO_TRACE", "0") not in ("1", "true", "True")
 
     recorder = None
@@ -47,6 +48,7 @@ def main() -> int:
         skill_name=SKILL_NAME,
         case_path=case_path,
         out_root=out_root,
+        work_root=work_root,
         bundle_root=bundle_root,
         trace_recorder=recorder,
     )

@@ -1,0 +1,20 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023)
+entering extended mode
+(./main.tex
+LaTeX2e <2023-11-01>
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2023/05/17 v1.4n Standard LaTeX document class)
+(/usr/share/texlive/texmf-dist/tex/latex/amsmath/amsmath.sty)
+(/usr/share/texlive/texmf-dist/tex/latex/booktabs/booktabs.sty)
+No file main.aux.
+LaTeX Warning: Citation `okafor2023' on page 1 undefined on input line 22.
+
+! Undefined control sequence.
+l.17 A co-precipitated manganese oxide calcined at 400\,\textdegree
+                                                                  C reaches a
+?
+! Emergency stop.
+<*> main.tex
+
+No pages of output.
+Transcript written on main.log.

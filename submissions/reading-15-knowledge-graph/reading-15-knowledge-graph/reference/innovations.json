@@ -1,0 +1,27 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "reading-15-knowledge-graph",
+  "innovations": [
+    {
+      "id": "reading-15-knowledge-graph-1",
+      "name": "别名合并留痕",
+      "mechanism": "缩写、全称、大小写变体走合并规则，同时记录被拒绝的合并及原因，避免过度合并不可追溯",
+      "observable": "`alias_merges` 与 `rejected_merges` 两条列表",
+      "boundary": "同名不同指（如两种材料同缩写）无法仅凭单篇消歧，一律拒绝合并并登记"
+    },
+    {
+      "id": "reading-15-knowledge-graph-2",
+      "name": "距离约束的关系定级",
+      "mechanism": "关系线索与两个实体同句出现才建边；线索距离超过阈值时降级为 `medium` 并写明原因",
+      "observable": "`relations[*].confidence` 与 `reason` 可直接核对",
+      "boundary": "跨句指代（“该方法”）不建边，登记为候选关系 `candidate_relations`"
+    },
+    {
+      "id": "reading-15-knowledge-graph-3",
+      "name": "可回答性判定",
+      "mechanism": "对每个查询先在图上求解，再判断结果是否被证据支撑；不可回答时说明缺哪条边",
+      "observable": "`queries[*].answerable` 与缺失边说明",
+      "boundary": "需要外部知识的查询一律判为不可回答，不做推测"
+    }
+  ]
+}

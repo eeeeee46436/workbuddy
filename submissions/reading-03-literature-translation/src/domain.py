@@ -260,6 +260,47 @@ def _multiset_diff(source: List[str], target: List[str]) -> List[str]:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_bilingual(segments: List[Dict[str, Any]], issues: List[Dict[str, Any]],
+                      target_lang: str) -> str:
+    """Paragraph-level bilingual table: source, target, page, check status."""
+    from common import deliverable as dv
+
+    failed = {issue.get("segment_id") for issue in issues}
+    parts: List[str] = []
+    for segment in segments:
+        translated = bool((segment.get("target_text") or "").strip())
+        if not translated:
+            status = "未翻译"
+        elif segment["segment_id"] in failed:
+            status = "需人工确认"
+        else:
+            status = "已通过"
+        head = (f"### {segment['segment_id']} · p{segment.get('page')} · "
+                f"{segment.get('section') or 'body'}")
+        block = [head, ""]
+        block.append("**原文**\n\n" + (segment.get("source_text") or "").strip())
+        target = (segment.get("target_text") or "").strip()
+        block.append("**译文**\n\n" + (target if target else "_（未翻译）_"))
+        block.append(f"`{status}` · `block {segment.get('block_id')}`")
+        parts.append("\n\n".join(block))
+    header = f"# Bilingual alignment ({target_lang})\n\n" \
+             "Each segment keeps its source page and block so a reviewer can check " \
+             "the translation against the original."
+    return header + "\n\n" + "\n\n".join(parts) + "\n"
+
+
+def _render_glossary(glossary: List[Dict[str, Any]]) -> str:
+    from common import deliverable as dv
+
+    rows = [[item.get("term", ""), item.get("kind", ""), item.get("target", "") or "（待定）",
+             str(item.get("count", "")), str(item.get("first_page", ""))]
+            for item in glossary]
+    table = dv.table_to_markdown(
+        ["术语", "类型", "译名", "出现次数", "首现页"], rows,
+        "术语表：全篇锁定同一译名，未定译名的条目留空并计入不确定性")
+    return "# Glossary\n\n" + table + "\n"
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -285,6 +326,35 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     segments = _split_segments(doc)
     glossary = _build_glossary(segments)
     translations = _read_translations(case, runner)
+    phase = os.environ.get("PHASE", "").strip().lower()
+
+    # The deliverable is a translation, and no fixed case will ship one ready
+    # made. Publish an explicit worklist so the calling agent has something to
+    # translate into, and record where to put it.
+    worklist_path = os.path.join(runner.out_root, "segments.json")
+    try:
+        with open(worklist_path, "w", encoding="utf-8") as fh:
+            json.dump({
+                "schema": "translation-worklist/v1",
+                "source": doc.name,
+                "source_language": source_lang,
+                "target_language": target_lang,
+                "instructions": (
+                    "Translate every segment's source_text into target_language, "
+                    "keeping glossary terms fixed. Write a JSON object mapping "
+                    "segment_id to target_text at /app/work/translations.json, then "
+                    "rerun the entrypoint with PHASE=finalize to verify and publish."
+                ),
+                "glossary": glossary,
+                "segments": [
+                    {key: segment[key] for key in
+                     ("segment_id", "page", "block_id", "section", "source_text")}
+                    for segment in segments
+                ],
+            }, fh, ensure_ascii=False, indent=2)
+        runner.info(f"worklist -> {worklist_path} ({len(segments)} segments)")
+    except OSError as exc:
+        runner.info(f"could not write worklist: {exc}")
 
     if translations:
         filled = 0
@@ -346,6 +416,15 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         status = "success"
     elif not segments:
         status = "stuck"
+    if phase == "finalize" and not translations:
+        # Refuse to publish an empty translation as if it were a finished job.
+        status = "stuck"
+        uncertainty.append({
+            "item": "translations",
+            "reason": "PHASE=finalize was requested but no translations were found; "
+                      "expected /app/work/translations.json mapping segment_id to target_text",
+            "confidence": "high",
+        })
 
     runner.trace.tool_call(
         "translation.prepare",
@@ -356,12 +435,33 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"segmented {len(segments)} units from {doc.name}; glossary size {len(glossary)}"
     )
 
+    try:
+        runner.deliver(
+            "bilingual.md",
+            _render_bilingual(segments, issues, target_lang),
+            kind="bilingual",
+            description="Paragraph-level source/target alignment with page, block and check status",
+        )
+        runner.deliver(
+            "glossary.md",
+            _render_glossary(glossary),
+            kind="glossary",
+            description="Locked terminology with first occurrence page",
+        )
+    except Exception as exc:
+        runner.info(f"deliverables skipped: {exc}")
+
     return {
         "result": {
             "source_language": source_lang,
             "target_language": target_lang,
             "segment_count": len(segments),
             "translated_count": totals["checked"],
+            "next_step": (
+                None if translations else
+                "translate /app/output/segments.json into target_language, write "
+                "/app/work/translations.json, then rerun with PHASE=finalize"
+            ),
             "verification": {
                 "checked": totals["checked"],
                 "passed": totals["passed"],

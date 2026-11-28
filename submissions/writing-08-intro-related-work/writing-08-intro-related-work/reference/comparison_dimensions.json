@@ -1,0 +1,11 @@
+{
+  "note": "Default dimension set for grouping related work.",
+  "dimensions": [
+    "problem setting",
+    "method family",
+    "data",
+    "evaluation",
+    "assumptions",
+    "limitations"
+  ]
+}

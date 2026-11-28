@@ -1,5 +1,5 @@
 ---
-name: literature-translation
+name: reading-03-literature-translation
 description: Translate scientific papers into a target language with a locked term base, paragraph-aligned bilingual output, and verification of numbers, units, formulas, figure references and citation markers.
 ---
 
@@ -56,19 +56,33 @@ description: Translate scientific papers into a target language with a locked te
 
 ## 调用方式
 
+翻译是两阶段的：本 Skill 负责分段、锁定术语、校验不变量；译文由调用方（Agent
+或译者）产出后回填，再由本 Skill 校验并发布。一次调用只跑完一段流程不会得到译文。
+
 ```bash
-# 平台把本 Skill 安装到 /skills/weekly-skill；输入在 /input，输出写到 /app/output
+# 阶段一：分段 + 术语表 + 校验规则，产出 /app/output/segments.json
 python3 /skills/weekly-skill/src/reproduce.py
+
+# 阶段二（由 Agent 完成）：逐段翻译 segments.json 的 source_text，
+# 按 glossary 固定译名，写成 {"segment-001": "译文", ...} 保存到
+# /app/work/translations.json
+
+# 阶段三：回填、逐项校验、发布
+PHASE=finalize python3 /skills/weekly-skill/src/reproduce.py
 ```
 
-运行后必须实际产出 `/app/output/result.json`。不要复制 `examples/` 下的示意输出充当结果。
+阶段三会输出 `translations`、`alignment`、`verification`，并把数字、引用、否定、
+模糊限制语四类元素的比对结果写进 `result.json`。若 `PHASE=finalize` 时找不到
+`translations.json`，状态会置为 `stuck` 并说明缺什么，不会把空译文当成品发布。
 
-可选环境变量：
+环境变量：
 
 | 变量 | 作用 |
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
+| `PHASE` | 设为 `finalize` 时要求必须已有译文 |
+| `WORK_DIR` | 工作目录（默认 `/app/work`），回填译文等中间产物放这里 |
 | `BUNDLE_ROOT` | trace 中产物路径的相对基准（默认当前目录） |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 | `SKILL_NAME` | 覆盖日志中的 Skill 名 |

@@ -1,0 +1,14 @@
+{
+  "case_id": "example-03",
+  "output_contract": {
+    "citations": "description for citations",
+    "outline": "description for outline",
+    "evidence": "description for evidence",
+    "uncertainty": "description for uncertainty",
+    "status": "description for status"
+  },
+  "materials": [
+    "example.md"
+  ],
+  "note": "Illustrative input only. The platform supplies the real cases."
+}

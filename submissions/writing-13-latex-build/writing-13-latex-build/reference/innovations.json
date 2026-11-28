@@ -1,0 +1,27 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "writing-13-latex-build",
+  "innovations": [
+    {
+      "id": "writing-13-latex-build-1",
+      "name": "日志归因分层",
+      "mechanism": "把首个阻断性错误与由它触发的级联错误分开，只把根因列为待修项，其余标记为 cascade",
+      "observable": "`log.root_cause` 与 `log.cascade` 分离，`blocking_issues` 只计根因",
+      "boundary": "日志被截断或使用了 `-halt-on-error` 时看不到级联，此时只报首个错误并声明范围"
+    },
+    {
+      "id": "writing-13-latex-build-2",
+      "name": "定位到行的可回退补丁",
+      "mechanism": "每条发现都落到 `file:line` 并给出替换前后片段，机械性修改才标记 `safe_to_automate`",
+      "observable": "`patches` 可逐条应用；未应用时原文件逐字保留并在 `deliverable_note` 说明",
+      "boundary": "涉及宏包替换或模板改版的修改不自动应用，只作为建议"
+    },
+    {
+      "id": "writing-13-latex-build-3",
+      "name": "结构化清点公式与表格",
+      "mechanism": "枚举数学环境与 tabular 家族，记录编号、标签、列数与是否可能溢出版心",
+      "observable": "`formulas[*].numbered`/`label` 与 `tables[*].wide_risk` 可直接核对",
+      "boundary": "自定义环境与宏展开后的表格无法静态判定，需编译后复核"
+    }
+  ]
+}

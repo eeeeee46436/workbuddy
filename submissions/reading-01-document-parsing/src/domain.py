@@ -231,17 +231,61 @@ def _equation_number(raw: str, context: str, offset: int) -> Optional[str]:
     return None
 
 
+_RELATION = re.compile(r"[=≈≃≤≥<>∝±]")
+_ARITHMETIC = re.compile(r"[+\-−×÷·/]|\^")
+# A bare token such as `α-MnO2` is a chemical species, not an equation, and must
+# not be counted as one: it inflates the formula list and misstates the document.
+_BARE_SYMBOL = re.compile(r"^[A-Za-z\u0370-\u03ff][A-Za-z0-9\u0370-\u03ff"
+                          r"₀-₉⁰-⁹\-]{0,14}$")
+_PLAIN_EQUATION = re.compile(
+    r"^(?P<body>[^。；;]{2,180}?[=≈≃≤≥][^。；;]{1,180}?)"
+    r"\s*(?:\((?P<num>\d+(?:\.\d+)*)\))?\s*$"
+)
+
+
 def _inline_math(text: str) -> List[str]:
+    """Inline math worth listing: must state a relation, not just contain a symbol.
+
+    A single Greek letter inside a token (α-MnO2, β-CD) is chemistry, not
+    mathematics. Requiring a relation or two arithmetic operators keeps the
+    formula inventory honest.
+    """
     out: List[str] = []
-    for pattern in (r"\$([^$]{2,120})\$", r"\\\((.{2,120}?)\\\)"):
+    for pattern in (r"\$([^$]{2,140})\$", r"\\\((.{2,140}?)\\\)"):
         for match in re.finditer(pattern, text):
             expr = match.group(1).strip()
-            if _MATH_HINT.search(expr) or _GREEK.search(expr):
+            if _BARE_SYMBOL.match(expr):
+                continue
+            if _RELATION.search(expr) or len(_ARITHMETIC.findall(expr)) >= 2:
                 out.append(expr)
-    if not out and _GREEK.search(text):
-        for token in re.findall(r"[^\s,.;:]{0,20}[\u0370-\u03ff][^\s,.;:]{0,20}", text)[:4]:
-            out.append(token)
     return out
+
+
+def _plain_equation(text: str) -> Optional[Dict[str, Any]]:
+    """Detect a display equation written as plain text rather than LaTeX.
+
+    PDF text layers usually lose the math delimiters, so `E = E0 + 0.059 pH (1)`
+    arrives as ordinary text. Recognising it needs a relation plus either a
+    trailing number or two operators, and prose sentences are rejected.
+    """
+    stripped = (text or "").strip()
+    if not (6 <= len(stripped) <= 220):
+        return None
+    if stripped.endswith(("。", "；", ";", ".")) and not _EQUATION_NUMBER.search(stripped):
+        return None
+    match = _PLAIN_EQUATION.match(stripped)
+    if not match:
+        return None
+    body = match.group("body").strip()
+    if not _RELATION.search(body):
+        return None
+    operators = len(_ARITHMETIC.findall(body))
+    has_number = "number" if match.group("num") else None
+    if operators < 2 and not has_number:
+        return None
+    if len(body.split()) > 24:
+        return None
+    return {"body": body, "number": match.group("num")}
 
 
 def _formulas(doc: Any, book: evidence.EvidenceBook) -> List[Dict[str, Any]]:
@@ -269,6 +313,21 @@ def _formulas(doc: Any, book: evidence.EvidenceBook) -> List[Dict[str, Any]]:
                 book.add_text(doc.name, raw, page=page_no,
                               block_id=block.block_id, kind="formula")
 
+            if not is_formula_block and not _EQUATION_BLOCK.search(text):
+                plain = _plain_equation(text)
+                if plain:
+                    found.append({
+                        "formula_id": f"eq{len(found) + 1}",
+                        "page": page_no,
+                        "block_id": block.block_id,
+                        "latex": plain["body"],
+                        "number": plain["number"],
+                        "confidence": "medium",
+                        "source_excerpt": _clip(text, 240),
+                    })
+                    book.add_text(doc.name, plain["body"], page=page_no,
+                                  block_id=block.block_id, kind="formula")
+                    continue
             if is_formula_block and not _EQUATION_BLOCK.search(text):
                 found.append({
                     "formula_id": f"eq{len(found) + 1}",
@@ -374,6 +433,149 @@ def _dedupe_formulas(items: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_document(doc: Any, result: Dict[str, Any], outline: List[Dict[str, Any]],
+                     tables: List[Dict[str, Any]], formulas: List[Dict[str, Any]],
+                     figures: List[Dict[str, Any]], references: List[Dict[str, Any]]) -> str:
+    """Rebuild the paper as editable Markdown, in reading order.
+
+    The JSON result is for machines; this file is what a reader opens. Front
+    matter is emitted once and then skipped in the body walk, tables are rendered
+    where they occur, equations keep their number, and figure captions stay next
+    to the text that introduces them.
+    """
+    from common import deliverable as dv
+
+    heading_by_block = {item.get("block_id"): item for item in outline if item.get("block_id")}
+    tables_by_block: Dict[str, List[Dict[str, Any]]] = {}
+    for table in tables:
+        tables_by_block.setdefault(table.get("block_id"), []).append(table)
+    formulas_by_block: Dict[str, List[Dict[str, Any]]] = {}
+    for formula in formulas:
+        formulas_by_block.setdefault(formula.get("block_id"), []).append(formula)
+    figures_by_block: Dict[str, List[Dict[str, Any]]] = {}
+    for figure in figures:
+        figures_by_block.setdefault(figure.get("block_id"), []).append(figure)
+
+    blocks = [b for b in doc.all_blocks() if b.kind != "header_footer" and b.text.strip()]
+    parts: List[str] = []
+
+    title = _plain(result.get("title") or "")
+    authors = [_plain(a).replace("**Authors:**", "").strip()
+               for a in (result.get("authors") or []) if a]
+    abstract = (result.get("abstract") or "").strip()
+
+    if title:
+        parts.append(f"# {title}")
+    if authors:
+        parts.append(" · ".join(a for a in authors if a))
+    if abstract:
+        parts.append("## Abstract\n\n" + abstract)
+
+    seen_tables: set = set()
+    seen_formulas: set = set()
+    seen_figures: set = set()
+
+    def attach(block_id: Optional[str]) -> None:
+        for table in tables_by_block.get(block_id, []):
+            if table.get("table_id") in seen_tables:
+                continue
+            rendered = dv.table_to_markdown(
+                table.get("header") or [], table.get("rows") or [],
+                table.get("caption") or "")
+            if rendered:
+                parts.append(rendered)
+            seen_tables.add(table.get("table_id"))
+        for formula in formulas_by_block.get(block_id, []):
+            if formula.get("formula_id") in seen_formulas:
+                continue
+            body = (formula.get("latex") or "").strip()
+            if body:
+                suffix = f"  ({formula['number']})" if formula.get("number") else ""
+                parts.append(f"$$\n{body}\n$${suffix}")
+            seen_formulas.add(formula.get("formula_id"))
+        for figure in figures_by_block.get(block_id, []):
+            if figure.get("figure_id") in seen_figures:
+                continue
+            caption = (figure.get("caption") or "").strip()
+            if caption:
+                parts.append(f"*{caption}*")
+            seen_figures.add(figure.get("figure_id"))
+
+    in_abstract = False
+    title_done = not bool(title)
+    for block in blocks:
+        item = heading_by_block.get(block.block_id)
+        text = block.text.strip()
+        plain = _plain(text)
+
+        if item:
+            lowered = plain.lower()
+            if lowered in ("abstract", "摘要") and abstract:
+                # Already emitted above; skip the heading and its body.
+                in_abstract = True
+                continue
+            in_abstract = False
+            if plain == title:
+                title_done = True
+                continue
+            level = min(int(item.get("level") or 1) + 1, 6)
+            parts.append("#" * level + " " + plain)
+            attach(block.block_id)
+            continue
+
+        if in_abstract:
+            continue
+        if not title_done and plain == title:
+            title_done = True
+            continue
+        if plain.startswith("**Authors:**") or plain.startswith("Authors:") or plain in authors:
+            continue
+        if abstract and plain == abstract:
+            continue
+
+        body = plain if text.startswith("#") else text
+        if body:
+            parts.append(body)
+        attach(block.block_id)
+
+    for table in tables:
+        if table.get("table_id") not in seen_tables:
+            attach(table.get("block_id"))
+    for formula in formulas:
+        if formula.get("formula_id") not in seen_formulas:
+            attach(formula.get("block_id"))
+    for figure in figures:
+        if figure.get("figure_id") not in seen_figures:
+            attach(figure.get("block_id"))
+
+    footnotes = result.get("footnotes") or []
+    if footnotes:
+        lines = ["## Footnotes", ""]
+        for note in footnotes:
+            label = note.get("label") or note.get("index") or ""
+            body_text = (note.get("text") or "").strip()
+            if body_text:
+                lines.append(f"{label}. {body_text}" if label else f"- {body_text}")
+        if len(lines) > 2:
+            parts.append("\n".join(lines))
+
+    running = result.get("headers_footers") or []
+    if running:
+        lines = ["## Running heads and page furniture", "",
+                 "Removed from the body; listed so nothing is silently dropped.", ""]
+        for item in running[:40]:
+            lines.append(f"- p{item.get('page')} · `{item.get('block_id')}` · {item.get('text')}")
+        parts.append("\n".join(lines))
+
+    if references:
+        lines = ["## References", ""]
+        for entry in references:
+            lines.append(f"- {entry.get('text', '').strip()}")
+        parts.append("\n".join(lines))
+
+    return dv.join_sections(parts)
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     book = evidence.EvidenceBook()
@@ -466,6 +668,17 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     runner.note_change(
         f"parsed {doc.name} with {doc.backend}; {len(outline)} sections recovered"
     )
+
+    try:
+        runner.deliver(
+            "document.md",
+            _render_document(doc, result, outline, tables, formulas, figures, references),
+            kind="document",
+            description=("Reconstructed paper in reading order: heading hierarchy, tables "
+                         "as pipe tables, numbered equations, figure captions, references"),
+        )
+    except Exception as exc:  # a deliverable must never cost the JSON result
+        runner.info(f"document deliverable skipped: {exc}")
 
     return {
         "result": result,

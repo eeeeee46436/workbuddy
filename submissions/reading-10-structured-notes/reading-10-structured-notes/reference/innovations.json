@@ -1,0 +1,20 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "reading-10-structured-notes",
+  "innovations": [
+    {
+      "id": "reading-10-structured-notes-1",
+      "name": "章节对齐笔记",
+      "mechanism": "以原文标题为骨架生成笔记节点，正文只挂到所属章节下，避免笔记与章节错位",
+      "observable": "`notes[*].section` 与 `outline` 的标题一一对应",
+      "boundary": "原文无显式标题时退化为按段落聚类，层级可能扁平"
+    },
+    {
+      "id": "reading-10-structured-notes-2",
+      "name": "原子知识点",
+      "mechanism": "把可独立成立的陈述切成单句知识点，逐条绑定证据，避免一条笔记混杂多个主张",
+      "observable": "知识点数量与 `evidence` 条目数可比对",
+      "boundary": "依赖代词的句子需要上下文才能成立，此类知识点会附带前一句作为上下文"
+    }
+  ]
+}

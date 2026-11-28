@@ -1,5 +1,5 @@
 ---
-name: scientific-document-parsing
+name: reading-01-document-parsing
 description: Parse scientific PDFs into structured results with correct multi-column reading order, section hierarchy, complex table reconstruction, formula and symbol fidelity, and page-level anchors for every block.
 ---
 
@@ -74,6 +74,7 @@ python3 /skills/weekly-skill/src/reproduce.py
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
+| `WORK_DIR` | 工作目录（默认 `/app/work`），回填译文等中间产物放这里 |
 | `BUNDLE_ROOT` | trace 中产物路径的相对基准（默认当前目录） |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 | `SKILL_NAME` | 覆盖日志中的 Skill 名 |

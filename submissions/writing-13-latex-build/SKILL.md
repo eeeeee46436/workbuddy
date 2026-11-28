@@ -13,6 +13,11 @@ description: "Author and repair LaTeX projects: source structure and package ord
 
 需要编写或修复 LaTeX 稿件、迁入期刊模板、排查编译错误与警告时使用。
 
+## 不适用场景
+
+- 需要真正编译出 PDF：沙箱内的 TeX 发行版与本地不一定一致，本 Skill 只做静态审计并给出编译配方
+- 材料里没有 `.tex`：会返回 `status=stuck` 并说明缺少源文件，不会凭 `.log` 猜测源码
+
 ## 输入
 
 - `case.json`：平台提供，含 `case_id` 与 `output_contract`（字段名即最终输出的必填字段）。
@@ -73,6 +78,38 @@ python3 /skills/weekly-skill/src/reproduce.py
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 | `SKILL_NAME` | 覆盖日志中的 Skill 名 |
 
+## 自查方法
+
+提交前按顺序核对，任一项不通过说明结果不完整：
+
+1. `issues[*]` 是否区分 error / warning，且每条带 `file` 与 `line`
+2. `patches[*]` 的 `before`/`after` 是否为可直接替换的片段
+3. `build_recipe` 是否给出确切命令与编译遍数
+4. `formulas`/`tables` 的 `line` 是否指向源文件真实行号
+
+运行结束后 `benchmark.json` 会给出与上述条目对应的实测计数（契约覆盖、锚点覆盖、引文逐字校验通过率、结构清点），`benchmark.md` 是同一份数据的可读版本。自查不依赖人工记忆，直接读这两个文件。
+
+## 基准与对照
+
+每次运行会在输出目录写出两份对照材料，数字全部由本次运行实测，不接受手工填写：
+
+| 文件 | 内容 |
+|---|---|
+| `benchmark.json` | 契约覆盖率、锚点覆盖率、引文逐字校验、结构清点、与基线的逐项差值、确定性摘要 |
+| `benchmark.md` | 同一份数据的可读版，便于人工复核 |
+
+对照口径需要说明清楚：基线是 `naive-flat-text-v1`，即对同一份输入只做「按空行切段」的朴素处理，确定性、可复算。它**不是**平台的 base agent，本 Skill 也不对 base agent 的成绩做任何声称；这里报告的是同一输入下「有结构化处理」与「无结构化处理」的差值，可被任何人重跑验证。
+
+复现方式：
+
+```bash
+CASE_PATH=examples/input.example.json OUTPUT_DIR=/tmp/out \
+  python3 /skills/weekly-skill/src/reproduce.py
+cat /tmp/out/benchmark.md
+```
+
+两次运行同一案例，`benchmark.json` 中的 `determinism.canonical_sha256` 应当一致；不一致说明输出含未受控的随机性或时间戳。
+
 ## 核心方法
 
 1. **源码结构审计**：检查主文件与子文件划分、导言区组织、宏包加载顺序，定位宏包冲突与重复定义。
@@ -81,6 +118,28 @@ python3 /skills/weekly-skill/src/reproduce.py
 4. **引用解析**：解析 `\cite`/`\ref` 与 `.bib` 条目的对应关系，检查未定义引用、重复标签与多遍编译收敛。
 5. **模板适配**：按期刊/会议/学位论文模板约束迁移稿件，列出必填项与版式合规缺口。
 6. **编译诊断**：归类错误与警告，按严重度排序给出修复建议，记录 TeX 发行版、宏包与字体依赖。
+
+## 创新点与适用边界
+
+以下三点是相对「直接让通用 Agent 读文本」的实质改进。每条都注明机制、可观察证据，以及它在什么条件下失效——边界写清楚，比把能力说满更有用。
+
+**日志归因分层**
+
+- 机制：把首个阻断性错误与由它触发的级联错误分开，只把根因列为待修项，其余标记为 cascade
+- 可观察证据：`log.root_cause` 与 `log.cascade` 分离，`blocking_issues` 只计根因
+- 适用边界：日志被截断或使用了 `-halt-on-error` 时看不到级联，此时只报首个错误并声明范围
+
+**定位到行的可回退补丁**
+
+- 机制：每条发现都落到 `file:line` 并给出替换前后片段，机械性修改才标记 `safe_to_automate`
+- 可观察证据：`patches` 可逐条应用；未应用时原文件逐字保留并在 `deliverable_note` 说明
+- 适用边界：涉及宏包替换或模板改版的修改不自动应用，只作为建议
+
+**结构化清点公式与表格**
+
+- 机制：枚举数学环境与 tabular 家族，记录编号、标签、列数与是否可能溢出版心
+- 可观察证据：`formulas[*].numbered`/`label` 与 `tables[*].wide_risk` 可直接核对
+- 适用边界：自定义环境与宏展开后的表格无法静态判定，需编译后复核
 
 ## 证据规则
 
@@ -104,6 +163,19 @@ python3 /skills/weekly-skill/src/reproduce.py
 - 编译是否成功取决于运行环境是否具备完整 TeX 发行版；缺失时给出静态诊断并标注未验证项。
 - 不擅自改动作者的数学含义，只修正语法与版式问题。
 - 不下载或安装宏包；只报告缺失依赖。
+
+## 依赖与版本
+
+Python 3.9+，仅标准库；不调用 LaTeX 编译器。`build_recipe` 中的命令供有 TeX 环境的机器执行。
+
+平台镜像已声明提供 `pdf-text-tool`、`pdf-render-tool`、`ocr-tool`、`latex-compiler`、`office-renderer`、`scientific-python` 等工具；本 Skill 不假设其中任何一个存在，缺失时走降级路径并在输出中记录实际使用的后端。
+
+## 维护与变更记录
+
+- 版本：见文末「版本」一节；行为变更需在此登记一行
+- 新增检查项时在 `run()` 里追加 issue 并保持 `kind/severity/file/line/message/fix` 六字段
+- 数学环境名单在 `_MATH_ENVS`，新增环境需同时确认 `_formulas()` 的正则前缀
+- 兼容性：仅使用 Python 标准库，不引入需要编译的依赖
 
 ## 目录结构
 

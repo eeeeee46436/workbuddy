@@ -10,7 +10,9 @@
     "status": "description for status"
   },
   "materials": [
-    "example.md"
+    "main.tex",
+    "refs.bib",
+    "main.log"
   ],
-  "note": "Illustrative input only. The platform supplies the real cases."
+  "note": "Illustrative LaTeX project. main.log carries a real compile failure so the audit has something to triage. The platform supplies the real cases."
 }

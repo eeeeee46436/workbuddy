@@ -13,6 +13,11 @@ description: Decompose scientific text into atomic verifiable assertions, bind e
 
 需要把论文段落转成 nanopublication 式断言-证据结构，或需要检查断言是否过宽、证据是否充分时使用。
 
+## 不适用场景
+
+- 需要判定结论真假：本 Skill 只做主张的原子化与证据绑定
+- 原文是纯数据表、没有自然语言主张时，`claims` 会接近空并在 `uncertainty` 说明
+
 ## 输入
 
 - `case.json`：平台提供，含 `case_id` 与 `output_contract`（字段名即最终输出的必填字段）。
@@ -71,6 +76,38 @@ python3 /skills/weekly-skill/src/reproduce.py
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 | `SKILL_NAME` | 覆盖日志中的 Skill 名 |
 
+## 自查方法
+
+提交前按顺序核对，任一项不通过说明结果不完整：
+
+1. 每条 `claims[*]` 是否只含一个可判断的主张（`triple.complete` 为 true）
+2. `hedged` 与 `qualifiers` 是否与原文语气一致
+3. `evidence.page`/`block_id`/`quote` 是否齐备
+4. 导出的 N-Quads 行数是否与 claim 数一致
+
+运行结束后 `benchmark.json` 会给出与上述条目对应的实测计数（契约覆盖、锚点覆盖、引文逐字校验通过率、结构清点），`benchmark.md` 是同一份数据的可读版本。自查不依赖人工记忆，直接读这两个文件。
+
+## 基准与对照
+
+每次运行会在输出目录写出两份对照材料，数字全部由本次运行实测，不接受手工填写：
+
+| 文件 | 内容 |
+|---|---|
+| `benchmark.json` | 契约覆盖率、锚点覆盖率、引文逐字校验、结构清点、与基线的逐项差值、确定性摘要 |
+| `benchmark.md` | 同一份数据的可读版，便于人工复核 |
+
+对照口径需要说明清楚：基线是 `naive-flat-text-v1`，即对同一份输入只做「按空行切段」的朴素处理，确定性、可复算。它**不是**平台的 base agent，本 Skill 也不对 base agent 的成绩做任何声称；这里报告的是同一输入下「有结构化处理」与「无结构化处理」的差值，可被任何人重跑验证。
+
+复现方式：
+
+```bash
+CASE_PATH=examples/input.example.json OUTPUT_DIR=/tmp/out \
+  python3 /skills/weekly-skill/src/reproduce.py
+cat /tmp/out/benchmark.md
+```
+
+两次运行同一案例，`benchmark.json` 中的 `determinism.canonical_sha256` 应当一致；不一致说明输出含未受控的随机性或时间戳。
+
 ## 核心方法
 
 1. **断言拆解**：把复合句拆成单一可验证断言，保留条件与限定范围，处理并列、因果与转折结构。
@@ -78,6 +115,28 @@ python3 /skills/weekly-skill/src/reproduce.py
 3. **来源元数据**：记录论文、作者、年份、版本、数据来源与标识符，支持回溯与去重。
 4. **质量检查**：检测断言过宽、证据不足、关系类型错误、主体混淆与来源缺失，给出可复现的判定依据。
 5. **字段定义**：明确每个字段的语义与使用边界，标注哪些需人工确认。
+
+## 创新点与适用边界
+
+以下三点是相对「直接让通用 Agent 读文本」的实质改进。每条都注明机制、可观察证据，以及它在什么条件下失效——边界写清楚，比把能力说满更有用。
+
+**主张原子化与三元组化**
+
+- 机制：按主谓宾切分复合句，拆成单主张；缺槽位时标 `complete=false` 并列出 `missing_slots`，不补造
+- 可观察证据：`claims[*].triple` 槽位完整性与 `missing_slots` 可直接统计
+- 适用边界：并列宾语与省略主语的句子需要上下文补全，补全依据会写入 `qualifiers`
+
+**语气与限定条件保留**
+
+- 机制：识别模糊限制语（may/suggest）、条件从句与数值限定，作为 qualifier 随主张一起发布
+- 可观察证据：`hedged` 布尔值与 `qualifiers.conditions` 可逐条核对
+- 适用边界：反事实与假设句（if…were）识别依赖句法线索，复杂嵌套可能漏判
+
+**机器可读发布**
+
+- 机制：每条主张附 `publication` 块声明由流水线生成、是否需要人工确认，并导出 N-Quads
+- 可观察证据：`publication.is_machine_generated` 与导出文件行数
+- 适用边界：不生成 DOI 或外部标识，发布标识由使用方自行分配
 
 ## 证据规则
 
@@ -101,6 +160,18 @@ python3 /skills/weekly-skill/src/reproduce.py
 - 不把间接推论写成直接证据。
 - 原文未报告的数据不补造，只标注缺口。
 - 断言粒度以可独立核验为准，不追求数量。
+
+## 依赖与版本
+
+Python 3.9+，仅标准库。
+
+平台镜像已声明提供 `pdf-text-tool`、`pdf-render-tool`、`ocr-tool`、`latex-compiler`、`office-renderer`、`scientific-python` 等工具；本 Skill 不假设其中任何一个存在，缺失时走降级路径并在输出中记录实际使用的后端。
+
+## 维护与变更记录
+
+- 版本：见文末「版本」一节；行为变更需在此登记一行
+- 三元组模板在 `src/domain.py` 的 `PREDICATES`，新增关系类型需同步 `reference/relation_types.json`
+- 兼容性：仅使用 Python 标准库，不引入需要编译的依赖
 
 ## 目录结构
 

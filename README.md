@@ -49,7 +49,7 @@ fixing a defect in it fixes all ten at once.
 
 ```bash
 cd reading-10-structured-notes
-CASE_PATH=/path/to/case.json OUTPUT_DIR=/tmp/out python3 src/reproduce.py
+CASE_PATH=examples/input.example.json OUTPUT_DIR=/tmp/out python3 src/reproduce.py
 ```
 
 The entrypoint reads `/input/case.json` and `task.md` by default, works under
@@ -57,6 +57,31 @@ The entrypoint reads `/input/case.json` and `task.md` by default, works under
 
 Standard library only. Optional accelerators (`pymupdf`, `pdfplumber`, `pypdf`,
 `python-docx`) are used when present.
+
+## What a run produces
+
+| File | Purpose |
+|---|---|
+| `result.json` | The answer: every `output_contract` field plus `case_id`, `status`, `evidence`, `uncertainty` |
+| `benchmark.json` | Measured evidence: contract coverage, anchor coverage, verbatim quote check, structure recovered, delta against a naive control, determinism digest |
+| `benchmark.md` | The same numbers, readable |
+| `run.log` | Timestamped execution log |
+
+`benchmark.json` is not a claim that the output is good. It records what was
+measured:
+
+- **contract coverage** — how many declared fields carry a real value, and which
+  ones are explicit placeholders rather than answers;
+- **anchor coverage** — how many records name a page, block id or source line, so
+  a reviewer can go back to the text;
+- **quote verification** — how many verbatim quotes were actually found in the
+  retained source text, with the failures listed;
+- **control comparison** — the same metrics for a deterministic "flat text"
+  baseline on the same input, so the delta is visible and reproducible. The
+  control is *not* the platform's base agent, and no score is claimed for it.
+
+Rerunning the same case must produce the same `determinism.canonical_sha256`;
+that is how a reviewer checks the run is reproducible.
 
 ## Verification
 

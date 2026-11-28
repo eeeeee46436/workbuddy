@@ -26,7 +26,7 @@ from common import report as report_mod  # noqa: E402
 from common import trace as trace_mod  # noqa: E402
 from pipeline import process  # noqa: E402
 
-SKILL_NAME = os.environ.get("SKILL_NAME") or "product-arena-skill"
+SKILL_NAME = os.environ.get("SKILL_NAME") or os.path.basename(PKG_PARENT)
 
 
 def main() -> int:

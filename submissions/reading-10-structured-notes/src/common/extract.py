@@ -587,8 +587,33 @@ def _extract_zip_office(path: str, doc: Document) -> bool:
 
 # ------------------------------------------------------------------- entry point
 
+# Extraction is the expensive step and several call sites want the same file
+# (the pipeline, then the self-assessment pass that builds a quote corpus).
+# Cache by path plus mtime and size so a second read is free but a changed file
+# is never served stale.
+_DOC_CACHE: Dict[str, Any] = {}
+
+
+def _cache_key(path: str) -> Optional[str]:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return f"{os.path.abspath(path)}|{int(st.st_mtime)}|{st.st_size}"
+
+
 def extract_document(path: str) -> Document:
     """Extract any supported document into a uniform Document structure."""
+    key = _cache_key(path)
+    if key is not None and key in _DOC_CACHE:
+        return _DOC_CACHE[key]
+    doc = _extract_document_impl(path)
+    if key is not None:
+        _DOC_CACHE[key] = doc
+    return doc
+
+
+def _extract_document_impl(path: str) -> Document:
     doc = Document(path)
     if not os.path.isfile(path):
         doc.warnings.append(f"file not found: {path}")

@@ -1,0 +1,27 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "reading-03-literature-translation",
+  "innovations": [
+    {
+      "id": "reading-03-literature-translation-1",
+      "name": "结构不变量校验",
+      "mechanism": "对源文与译文分别抽取数字、引用标记、否定词与模糊限制语，做多重集差分，而不是只比较长度",
+      "observable": "`verification.totals` 给出四类元素在两边的计数；差异项逐条进入 `uncertainty`",
+      "boundary": "只校验可枚举的结构元素；语义漂移（同义改写导致的主张强弱变化）需人工判断，已在 `uncertainty` 声明"
+    },
+    {
+      "id": "reading-03-literature-translation-2",
+      "name": "段级对齐与锚点",
+      "mechanism": "按章节与页边界切分句子成段，每段携带 `page`/`block_id`，译文回填到同一 `segment_id`",
+      "observable": "`alignment` 与 `translations` 的 `segment_id` 一一对应，且都带页码",
+      "boundary": "源文缺段落结构（整篇一段）时只能按长度切分，切分点可能与语义边界不一致"
+    },
+    {
+      "id": "reading-03-literature-translation-3",
+      "name": "术语表持续一致",
+      "mechanism": "从源文抽取高频术语并记录首现页，译文使用同一译名；同一术语出现多种译法时登记冲突",
+      "observable": "`glossary[*].term` 与 `target` 成对，`count` 可核对",
+      "boundary": "同形异义词（如 `cell` 指电池与细胞）不做词义消歧，按上下文分条登记"
+    }
+  ]
+}

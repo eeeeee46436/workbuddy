@@ -1,0 +1,27 @@
+{
+  "schema": "skill-innovations/v1",
+  "skill": "reading-01-document-parsing",
+  "innovations": [
+    {
+      "id": "reading-01-document-parsing-1",
+      "name": "双栏阅读顺序还原",
+      "mechanism": "按块左边界聚类出栏位，再按（栏位, 纵向位置）排序，避免逐行读取把两栏交错拼接",
+      "observable": "`outline` 中同一栏的条目连续出现，`page` 单调不减；交错错误会在 `uncertainty` 中登记",
+      "boundary": "三栏以上、或存在跨栏通栏标题时，聚类可能把通栏误判为某一栏，此时降级为整页顺序并在 `uncertainty` 说明"
+    },
+    {
+      "id": "reading-01-document-parsing-2",
+      "name": "表头/页脚抑制与单元格归属",
+      "mechanism": "按页高比例识别重复出现的页眉页脚块并剔除；表格按行列坐标还原单元格，而不是把整块文本塞进一个字段",
+      "observable": "`tables[*].header` 与 `rows` 行列数一致；被剔除的页眉不出现在 `text` 中",
+      "boundary": "合并单元格只能按几何位置推断，跨页续表会拆成两个 table 并在 `uncertainty` 标注未合并"
+    },
+    {
+      "id": "reading-01-document-parsing-3",
+      "name": "公式编号与符号保真",
+      "mechanism": "识别行间公式环境与右侧编号，保留 LaTeX 原文，按去空白后的字符串去重，避免同一公式重复登记",
+      "observable": "`formulas[*].latex` 与 `number` 成对出现，重复公式不会重复计数",
+      "boundary": "扫描件公式与手写符号不在能力范围内，只能标注为图像区域"
+    }
+  ]
+}

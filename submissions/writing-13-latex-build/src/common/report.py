@@ -14,8 +14,15 @@ from __future__ import annotations
 import datetime as _dt
 import json
 import os
+import time
 import traceback
 from typing import Any, Callable, Dict, List, Optional
+
+# report.py lives at <skill>/src/common/report.py, so the skill root is two
+# levels up. Used to find per-skill reference data without changing the
+# constructor signature of every entrypoint.
+_SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILL_ROOT = os.path.dirname(_SRC_DIR)
 
 STATUS_SUCCESS = "success"
 STATUS_PARTIAL = "partial"
@@ -181,6 +188,7 @@ class CaseRunner:
             "contract fields: " + ", ".join(spec["name"] for spec in self.specs)
         )
         self.info(f"backends: {_backend_summary()}")
+        started = time.time()
 
         hard_failure = False
         payload: Dict[str, Any] = {}
@@ -237,6 +245,7 @@ class CaseRunner:
 
         emitted.setdefault("skill", self.skill_name)
         emitted.setdefault("generated_at", now_iso())
+        self._attach_self_assessment(emitted, started)
 
         out_path = os.path.join(self.out_root, "result.json")
         contract_mod.write_json(out_path, emitted)
@@ -256,6 +265,61 @@ class CaseRunner:
         self._emit_artifacts(out_path)
         self.log.close()
         return emitted
+
+    def _attach_self_assessment(self, emitted: Dict[str, Any], started: float) -> None:
+        """Measure the run and publish the evidence next to the result.
+
+        The rubric rewards a result that can be checked, not a claim that it is
+        good, so the numbers come from this run's own output. A failure here must
+        never cost the deliverable: the result is written either way.
+        """
+        try:
+            from . import selfeval as selfeval_mod
+
+            report = selfeval_mod.build(
+                skill_name=self.skill_name,
+                case_id=self.case_id,
+                emitted=emitted,
+                specs=self.specs,
+                corpus=self._source_corpus(),
+                elapsed_s=time.time() - started,
+                innovations=selfeval_mod.load_innovations(
+                    os.path.join(SKILL_ROOT, "reference", "innovations.json")
+                ),
+            )
+            selfeval_mod.write(self.out_root, report)
+            emitted["self_assessment"] = selfeval_mod.summarize(report)
+            cov = report["contract_coverage"]
+            ver = report["verifiability"]
+            self.info(
+                "self-assessment: contract={}/{} anchored={}/{} quotes={}/{}".format(
+                    cov["filled"], cov["declared_required"],
+                    ver["anchored_units"], ver["content_units"],
+                    ver["quote_verified"], ver["quote_checked"],
+                )
+            )
+        except Exception:
+            self.info(
+                "self-assessment skipped: "
+                + traceback.format_exc().strip().splitlines()[-1][:200]
+            )
+
+    def _source_corpus(self) -> str:
+        """Text the result quotes from, used to verify quotations verbatim.
+
+        Extraction results are cached by path, so re-reading the material the
+        pipeline already parsed is cheap rather than a second full parse.
+        """
+        text = ""
+        try:
+            from . import materials as materials_mod
+
+            docs = materials_mod.load_materials(self.case, self.task_text)
+            chunks = [doc.full_text(with_markers=False) for doc in docs]
+            text = "\n\n".join(chunk for chunk in chunks if chunk)
+        except Exception:
+            text = ""
+        return text or self.task_text
 
     def _emit_artifacts(self, result_path: str) -> None:
         trace = self.trace

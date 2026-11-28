@@ -266,6 +266,95 @@ def route_field(name: str, description: str = "") -> Optional[str]:
     return best
 
 
+# Slots that are collections by construction. A skill that also reports the
+# count under the same name must not let the integer win the field.
+COLLECTION_SLOTS = frozenset({
+    "entities", "relations", "claims", "tables", "formulas", "figures",
+    "citations", "steps", "parameters", "queries", "notes", "outline",
+    "evidence", "translations", "alignment", "glossary", "pairs", "references",
+})
+
+
+def _slot_index(pool: Dict[str, Any]) -> Dict[str, str]:
+    """Map canonical slot -> the pool key that actually holds it.
+
+    A pipeline may name its output `assertions` while the contract asks for
+    `claims`; both route to the same slot, so the answer exists and only the
+    spelling differs. Recording the reverse index stops that from being reported
+    as an unanswered field.
+    """
+    index: Dict[str, str] = {}
+    for key in pool:
+        if not isinstance(key, str) or key.startswith("_"):
+            continue
+        slot = route_field(key, "")
+        if slot and slot not in index:
+            index[slot] = key
+    return index
+
+
+def _dig_nested(pool: Dict[str, Any], slot: str, name: str, depth: int = 0) -> Any:
+    """Look inside mapping-valued results for the answer.
+
+    Skills that return a nested report (`result.entities`, `result.floats.tables`)
+    would otherwise hand the grader a placeholder while the real answer sat one or
+    two levels down. Returns the value, or a sentinel when nothing matches.
+    """
+    if depth > 3:
+        return _MISSING
+    preferred = ("result", "output", "data", "findings", "analysis", "graph",
+                 "report", "audit", "chapter", "notes", "floats")
+    containers: List[Dict[str, Any]] = []
+    for key in preferred:
+        value = pool.get(key)
+        if isinstance(value, dict) and not value.get("_placeholder"):
+            containers.append(value)
+    for key, value in pool.items():
+        if not isinstance(key, str) or key.startswith("_"):
+            continue
+        if isinstance(value, dict) and not value.get("_placeholder") and value not in containers:
+            containers.append(value)
+
+    # Rank candidates instead of taking the first match: a nested report often
+    # carries both `node_count` (scalar) and `nodes` (the records), and the count
+    # is the wrong answer for a field that asks for the records.
+    def _rank(sub: str, sub_value: Any) -> int:
+        if sub_value in (None, "", [], {}):
+            return 99
+        if sub == name:
+            return 0
+        if route_field(str(sub), "") != slot:
+            return 99
+        if isinstance(sub_value, list):
+            return 1
+        if isinstance(sub_value, dict):
+            return 2
+        return 3
+
+    best_rank = 99
+    best_value: Any = _MISSING
+    for container in containers:
+        for sub, sub_value in container.items():
+            rank = _rank(str(sub), sub_value)
+            if rank < best_rank:
+                best_rank, best_value = rank, sub_value
+    if best_rank != 99:
+        return best_value
+    # Nothing at this level: descend into nested mappings.
+    for container in containers:
+        for key, sub_value in container.items():
+            if not isinstance(key, str) or key.startswith("_"):
+                continue
+            if isinstance(sub_value, dict) and not sub_value.get("_placeholder"):
+                found = _dig_nested({key: sub_value}, slot, name, depth + 1)
+                if found is not _MISSING:
+                    return found
+    return _MISSING
+
+
+_MISSING = object()
+
+
 # ------------------------------------------------------------------- assembling
 
 def assemble(
@@ -285,6 +374,7 @@ def assemble(
 
     missing: List[str] = []
     empty_but_reported: List[str] = []
+    slot_index = _slot_index(pool)
     for spec in specs:
         name = spec["name"]
         if name in ("case_id",):
@@ -298,6 +388,27 @@ def assemble(
         if not produced and name in pool:
             produced = True
             value = pool[name]
+        if not produced and slot and slot in slot_index:
+            # Same slot, different spelling (`assertions` for `claims`).
+            produced = True
+            value = pool[slot_index[slot]]
+        if not produced and slot:
+            nested = _dig_nested(pool, slot, name)
+            if nested is not _MISSING:
+                produced = True
+                value = nested
+        # A scalar where the contract asks for a collection is a summary count,
+        # not the collection. Prefer the nested list so a field declared as an
+        # array never receives an integer.
+        if produced and isinstance(value, (int, float)) and not isinstance(value, bool):
+            want_collection = slot in COLLECTION_SLOTS or any(
+                token in (spec.get("type") or "").lower()
+                for token in ("array", "object", "list", "map")
+            )
+            if want_collection and slot:
+                nested = _dig_nested(pool, slot, name)
+                if isinstance(nested, (list, dict)):
+                    value = nested
         if not produced:
             missing.append(name)
             value = _placeholder_for(spec, pool)

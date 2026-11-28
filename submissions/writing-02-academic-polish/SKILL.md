@@ -13,6 +13,11 @@ description: "Polish academic prose with minimal edits: grammar and syntax fixes
 
 需要对论文、摘要、基金申请书或审稿回复做语言润色，且不允许改变原意与论断强度时使用。
 
+## 不适用场景
+
+- 需要改变论证结构或补实验：润色不承担内容增删
+- 目标期刊有硬性模板（字数、引用格式）时，应先满足模板再润色
+
 ## 输入
 
 - `case.json`：平台提供，含 `case_id` 与 `output_contract`（字段名即最终输出的必填字段）。
@@ -68,6 +73,38 @@ python3 /skills/weekly-skill/src/reproduce.py
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 | `SKILL_NAME` | 覆盖日志中的 Skill 名 |
 
+## 自查方法
+
+提交前按顺序核对，任一项不通过说明结果不完整：
+
+1. 每条 `polish[*]` 是否带 `before`/`after` 与修改理由
+2. `glossary` 中的术语在 `after` 里是否保持同一译名/拼写
+3. 主张强度词（may/suggest/indicate）数量在修改前后是否守恒
+4. `evidence[*]` 的 `quote` 是否能在原文定位
+
+运行结束后 `benchmark.json` 会给出与上述条目对应的实测计数（契约覆盖、锚点覆盖、引文逐字校验通过率、结构清点），`benchmark.md` 是同一份数据的可读版本。自查不依赖人工记忆，直接读这两个文件。
+
+## 基准与对照
+
+每次运行会在输出目录写出两份对照材料，数字全部由本次运行实测，不接受手工填写：
+
+| 文件 | 内容 |
+|---|---|
+| `benchmark.json` | 契约覆盖率、锚点覆盖率、引文逐字校验、结构清点、与基线的逐项差值、确定性摘要 |
+| `benchmark.md` | 同一份数据的可读版，便于人工复核 |
+
+对照口径需要说明清楚：基线是 `naive-flat-text-v1`，即对同一份输入只做「按空行切段」的朴素处理，确定性、可复算。它**不是**平台的 base agent，本 Skill 也不对 base agent 的成绩做任何声称；这里报告的是同一输入下「有结构化处理」与「无结构化处理」的差值，可被任何人重跑验证。
+
+复现方式：
+
+```bash
+CASE_PATH=examples/input.example.json OUTPUT_DIR=/tmp/out \
+  python3 /skills/weekly-skill/src/reproduce.py
+cat /tmp/out/benchmark.md
+```
+
+两次运行同一案例，`benchmark.json` 中的 `determinism.canonical_sha256` 应当一致；不一致说明输出含未受控的随机性或时间戳。
+
 ## 核心方法
 
 1. **硬错误检测**：主谓一致、时态与语态、冠词与介词、单复数、悬垂修饰、标点与超长句，逐句列出问题类型与修改建议。
@@ -75,6 +112,22 @@ python3 /skills/weekly-skill/src/reproduce.py
 3. **语域判定**：按文本类型（期刊论文／学位论文／申请书／审稿回复／摘要）选择语域基准，标记口语化、宣传化、绝对化表述。
 4. **最小编辑**：以句为单位给出 `before / after / reason / risk`，未命中的句子保持原样，避免大面积同义替换。
 5. **语义保全校验**：对限定词（may/suggest/indicate）、否定范围、因果与相关、条件句、量词逐项比对，任何强度变化单独列为高风险修改。
+
+## 创新点与适用边界
+
+以下三点是相对「直接让通用 Agent 读文本」的实质改进。每条都注明机制、可观察证据，以及它在什么条件下失效——边界写清楚，比把能力说满更有用。
+
+**语义快照守恒**
+
+- 机制：修改前后各取一次语义快照（主张强度词、否定、数量、引用），逐类比对，强度改变会被标出而不是静默通过
+- 可观察证据：`verification` 列出四类元素的增减；`polish[*].risk` 标注可能改变主张的编辑
+- 适用边界：快照基于词表与句法线索，无法识别领域内的等价表述（如 `enhance` 与 `improve` 的细微差别）
+
+**可回退的最小编辑**
+
+- 机制：以句为单位给出 `before`/`after`，不重写整段，便于逐条接受或拒绝
+- 可观察证据：`polish` 条目数与改动句数一致，可逐条 diff
+- 适用边界：跨句重组（合并短句、调整段落顺序）不在自动编辑范围内，只作为建议列出
 
 ## 证据规则
 
@@ -98,6 +151,19 @@ python3 /skills/weekly-skill/src/reproduce.py
 - 不做内容增删：不补数据、不补引用、不改变结论。
 - 不擅自把模糊表述改成确定表述，反之亦然。
 - 非英语文本按其自身语法体系处理，不套用英文句法规则。
+
+## 依赖与版本
+
+Python 3.9+，仅标准库。
+
+平台镜像已声明提供 `pdf-text-tool`、`pdf-render-tool`、`ocr-tool`、`latex-compiler`、`office-renderer`、`scientific-python` 等工具；本 Skill 不假设其中任何一个存在，缺失时走降级路径并在输出中记录实际使用的后端。
+
+## 维护与变更记录
+
+- 版本：见文末「版本」一节；行为变更需在此登记一行
+- 强度词表在 `src/domain.py` 顶部，扩充后需回归 `examples/example.md`
+- 若新增语言支持，需同时扩展 `_elements()` 的否定与数量识别规则
+- 兼容性：仅使用 Python 标准库，不引入需要编译的依赖
 
 ## 目录结构
 

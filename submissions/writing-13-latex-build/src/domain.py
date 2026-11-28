@@ -42,6 +42,8 @@ _GRAPHIC = re.compile(r"\\includegraphics\s*(?:\[[^\]]*\])?\s*\{(?P<path>[^}]+)\
 _TABULAR = re.compile(r"\\begin\s*\{(?P<env>tabular\*?|tabularx|longtable|tabulary)\}"
                       r"\s*(?:\{(?P<width>[^}]*)\})?\s*\{(?P<spec>[^}]*)\}")
 _MATH_ENV = re.compile(r"\\begin\s*\{(?P<env>equation|align|gather|multline|eqnarray)\*?\}")
+_MATH_ENVS = ("equation", "align", "gather", "multline", "eqnarray", "flalign",
+              "alignat", "displaymath")
 _THEOREM = re.compile(r"\\begin\s*\{(?P<env>theorem|lemma|proof|corollary|definition|remark)\*?\}")
 _PDF_INCLUDE = re.compile(r"\\includepdf")
 _TEXT_MODE_SPECIALS = re.compile(r"(?<!\\)%(?!\s*$)")
@@ -286,6 +288,46 @@ def _floats_and_tables(text: str) -> Dict[str, Any]:
     }
 
 
+def _formulas(text: str) -> List[Dict[str, Any]]:
+    """Enumerate display mathematics with its numbering and label.
+
+    A build audit that never looks at the equations cannot tell a numbered
+    equation from an unnumbered one, and cannot notice an equation that is
+    numbered but never referenced.
+    """
+    out: List[Dict[str, Any]] = []
+    # Restrict the environment alternation to mathematics: a generic
+    # `\begin{...}` pattern swallows \begin{document} and hides every equation
+    # inside it.
+    pattern = re.compile(
+        r"\\begin\s*\{(?P<env>" + "|".join(_MATH_ENVS) + r")(?P<star>\*)?\}"
+        r"(?P<body>.*?)\\end\s*\{(?P=env)(?:\*)?\}",
+        re.S,
+    )
+    for match in pattern.finditer(text):
+        env = match.group("env")
+        body = match.group("body")
+        label = re.search(r"\\label\s*\{(?P<key>[^}]+)\}", body)
+        out.append({
+            "environment": env,
+            "numbered": not bool(match.group("star")),
+            "label": label.group("key") if label else None,
+            "line": _line_of(text, match.start()),
+            "latex": structure.clip(" ".join(body.split()), 240),
+            "source": "math environment",
+        })
+    for match in re.finditer(r"\\\[(?P<body>.+?)\\\]", text, re.S):
+        out.append({
+            "environment": "displaymath",
+            "numbered": False,
+            "label": None,
+            "line": _line_of(text, match.start()),
+            "latex": structure.clip(" ".join(match.group("body").split()), 240),
+            "source": "bracket display math",
+        })
+    return out
+
+
 def _graphics(text: str, base_dir: str) -> List[Dict[str, Any]]:
     out = []
     for match in _GRAPHIC.finditer(text):
@@ -492,6 +534,7 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     cite = _citations(text, assets["bib"])
     envs = _environments(text)
     floats = _floats_and_tables(text)
+    formulas = _formulas(text)
     graphics = _graphics(text, base_dir)
 
     includes = [m.group("path") for m in _INPUT.finditer(text)]
@@ -627,6 +670,8 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         "environments": envs["counts"],
         "unbalanced_environments": envs["unbalanced"],
         "floats": floats,
+        "tables": floats["tables"],
+        "formulas": formulas,
         "graphics": graphics,
         "includes": includes,
         "missing_includes": missing_includes,
@@ -707,6 +752,8 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
             {"title": f"\\section{{{m.group('title').strip()}}}", "page": 1}
             for m in re.finditer(r"\\section\*?\{(?P<title>[^}]*)\}", text)
         ][:60],
+        "tables": floats["tables"],
+        "formulas": formulas,
         "evidence": book.to_list(),
         "uncertainty": uncertainty,
         "status": status,

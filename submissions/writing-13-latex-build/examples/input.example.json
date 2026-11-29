@@ -12,7 +12,7 @@
   "materials": [
     "main.tex",
     "refs.bib",
-    "main.log"
+    "main.log.txt"
   ],
   "note": "Illustrative LaTeX project. main.log carries a real compile failure so the audit has something to triage. The platform supplies the real cases."
 }

@@ -104,7 +104,13 @@ def _collect_sources(paths: List[str]) -> Dict[str, Any]:
     assets: Dict[str, Any] = {"tex": {}, "bib": {}, "log": {}, "other": []}
     for path in paths:
         ext = os.path.splitext(path)[1].lower()
-        if ext in (".tex", ".sty", ".cls", ".ltx"):
+        # The platform refuses ".log" as a skill resource, so a sample log ships
+        # as "main.log.txt"; treat it as a compile log all the same.
+        if path.lower().endswith(".log.txt") or ext == ".log":
+            text = _read_text(path)
+            if text is not None:
+                assets["log"][path] = text
+        elif ext in (".tex", ".sty", ".cls", ".ltx"):
             text = _read_text(path)
             if text is not None:
                 assets["tex"][path] = text
@@ -112,10 +118,6 @@ def _collect_sources(paths: List[str]) -> Dict[str, Any]:
             text = _read_text(path)
             if text is not None:
                 assets["bib"][path] = text
-        elif ext == ".log":
-            text = _read_text(path)
-            if text is not None:
-                assets["log"][path] = text
         else:
             assets["other"].append(path)
     return assets

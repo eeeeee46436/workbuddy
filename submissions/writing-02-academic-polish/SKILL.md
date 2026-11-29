@@ -1,5 +1,5 @@
 ---
-name: writing-02-academic-polish
+name: academic-language-polish
 description: "Polish academic prose with minimal edits: grammar and syntax fixes, term consistency, register control, and explicit semantic-preservation checks that protect hedges, negation and causal claims."
 ---
 
@@ -56,35 +56,22 @@ description: "Polish academic prose with minimal edits: grammar and syntax fixes
 
 ## 调用方式
 
-润色分两阶段：本 Skill 负责切分、术语统一、机械修正与语义守卫；句子级改写由
-调用方（Agent 或作者）产出后回填，再由本 Skill 校验是否改坏事实与限定强度。
-
 ```bash
-# 阶段一：切分 + 术语统一 + 排印修正，产出 /app/output/units.json 与 revised.md
+# 平台把本 Skill 安装到 /skills/weekly-skill；输入在 /input，输出写到 /app/output
 python3 /skills/weekly-skill/src/reproduce.py
-
-# 阶段二（由 Agent 完成）：对 units.json 中带 issues 的单元改写，写成
-# {"u003": {"text": "改写后的句子", "reason": "修改理由"}, ...}
-# 保存到 /app/work/edits.json
-
-# 阶段三：合并、语义守卫、出修改清单
-PHASE=finalize python3 /skills/weekly-skill/src/reproduce.py
 ```
 
-交付物：`revised.md`（润色后完整文本）、`changes.md`（逐句原文—改文—类型—理由）、
-`terminology.md`（术语表）。语义守卫会拒绝改动数字、引用编号或把限定语气加强的
-改写，被拒绝项列在 `changes.md` 的「Suggestions (not applied)」中，不会静默采用。
+运行后必须实际产出 `/app/output/result.json`。不要复制 `examples/` 下的示意输出充当结果。
 
-环境变量：
+可选环境变量：
 
 | 变量 | 作用 |
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
-| `PHASE` | 设为 `finalize` 时要求已回填改写 |
-| `WORK_DIR` | 工作目录（默认 `/app/work`），`edits.json` 放这里 |
 | `BUNDLE_ROOT` | trace 中产物路径的相对基准（默认当前目录） |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
+| `SKILL_NAME` | 覆盖日志中的 Skill 名 |
 
 ## 自查方法
 

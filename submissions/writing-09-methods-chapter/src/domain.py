@@ -269,33 +269,12 @@ def _action_hit(text: str) -> str:
     return ""
 
 
-_NUMBERED_ITEM = re.compile(r"(?:^|\s)(?=\d{1,2}\.\s+[A-Z])")
-
-
 def _steps(sentences: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Extract executable steps with input/action/output/condition slots.
-
-    Protocol sections are usually written as a numbered list inside one block, so
-    a block is split on its numbers before extraction; otherwise steps 2..n vanish
-    and the chapter looks complete while missing half the procedure.
-    """
+    """Extract executable steps with input/action/output/condition slots."""
     steps: List[Dict[str, Any]] = []
-    expanded: List[Dict[str, Any]] = []
     for item in sentences:
-        pieces = [piece.strip() for piece in _NUMBERED_ITEM.split(item["text"]) if piece.strip()]
-        if len(pieces) > 1:
-            for piece in pieces:
-                clone = dict(item)
-                clone["text"] = piece
-                expanded.append(clone)
-        else:
-            expanded.append(item)
-
-    for item in expanded:
         text = item["text"]
         action = _action_hit(text)
-        if not action and re.match(r"^\d{1,2}\.\s+[A-Z][a-z]+", text):
-            action = re.sub(r"^\d{1,2}\.\s+", "", text).split()[0]
         passive = _PASSIVE.search(text)
         if not (action or passive or _STEP_SEQ.search(text)):
             continue
@@ -461,73 +440,6 @@ def _conflicts(params: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 # --------------------------------------------------------------------- pipeline
 
-def _render_methods(section_title: str, steps: List[Dict[str, Any]],
-                    params: List[Dict[str, Any]], checklist: List[Dict[str, Any]],
-                    missing: List[Dict[str, Any]], conflicts: List[Dict[str, Any]]) -> str:
-    """Executable methods chapter: ordered steps, parameter table, gaps."""
-    from common import deliverable as dv
-
-    parts: List[str] = [f"# {section_title or 'Methods'}", "",
-                        "Assembled from the manuscript's own procedure sentences. Every step "
-                        "and value keeps the page and block it came from; nothing was filled "
-                        "in from general practice.", ""]
-
-    parts.append("## Procedure")
-    for index, step in enumerate(steps, start=1):
-        action = (step.get("action") or "").strip()
-        text = (step.get("text") or "").strip()
-        parts.append(f"{index}. **{action}** — {text}")
-        parts.append(f"   `p{step.get('page')}` · `{step.get('block_id')}`")
-
-    parts.append("")
-    parts.append("## Parameters")
-    rows = []
-    for param in params:
-        rows.append([param.get("name") or "", str(param.get("value") or ""),
-                     param.get("unit") or "", param.get("kind") or "",
-                     str(param.get("page") or ""), param.get("provenance") or ""])
-    parts.append(dv.table_to_markdown(
-        ["名称", "取值", "单位", "类型", "页码", "来源"], rows,
-        "参数表：取值与来源逐条对应"))
-
-    open_items = [c for c in checklist if c.get("status") == "missing"]
-    if open_items:
-        parts.append("## Gaps to confirm with the author")
-        for item in open_items:
-            parts.append(f"- {item.get('item')}: {item.get('note') or 'not stated in the material'}")
-
-    if conflicts:
-        parts.append("## Conflicts")
-        for conflict in conflicts:
-            parts.append(f"- {json.dumps(conflict, ensure_ascii=False)[:300]}")
-
-    if missing:
-        parts.append("## Missing elements")
-        for item in missing:
-            parts.append(f"- {item.get('item') if isinstance(item, dict) else item}")
-
-    return "\n".join(parts) + "\n"
-
-
-def _render_repro(checklist: List[Dict[str, Any]], completeness: Dict[str, Any]) -> str:
-    from common import deliverable as dv
-
-    rows = []
-    for item in checklist:
-        state = "present" if item.get("status") == "present" else (
-            "not applicable" if not item.get("applicable") else "missing")
-        rows.append([item.get("item") or "", state, item.get("note") or ""])
-    table = dv.table_to_markdown(["复现要素", "状态", "说明"], rows,
-                                 "可复现性清单：只有 present 才算材料已给出")
-    if isinstance(completeness, dict):
-        score = f"{completeness.get('present')} / {completeness.get('total')}"
-    else:
-        score = f"{completeness}"
-    head = ["# Reproducibility checklist", "",
-            f"Completeness: **{score}** applicable items are stated in the material.", ""]
-    return "\n".join(head) + table + "\n"
-
-
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -614,22 +526,6 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"serialised {len(steps)} steps and {len(params)} parameters; "
         f"{len(missing)} checklist items missing"
     )
-
-    try:
-        runner.deliver(
-            "methods.md",
-            _render_methods(section.get("title"), steps, params, checklist,
-                            missing, conflicts),
-            kind="chapter",
-            description="Executable methods chapter with ordered steps and an anchored parameter table",
-        )
-        runner.deliver(
-            "repro-checklist.md", _render_repro(checklist, completeness),
-            kind="checklist",
-            description="Reproducibility items with present/missing status",
-        )
-    except Exception as exc:
-        runner.info(f"deliverables skipped: {exc}")
 
     return {
         "result": {

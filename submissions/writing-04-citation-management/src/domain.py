@@ -548,6 +548,63 @@ def _render_bib(entries: List[Dict[str, Any]]) -> str:
     return "\n".join(out)
 
 
+_MARKER_GROUP = re.compile(r"\[(\d+(?:\s*[-–,]\s*\d+)*)\]")
+
+
+def _renumber(doc: Any, entries: List[Dict[str, Any]]) -> Tuple[str, List[Dict[str, Any]]]:
+    """Renumber in-text markers by order of first appearance, and reorder the list.
+
+    A manuscript whose numbers are out of sequence is a real defect the skill can
+    fix deterministically: the first citation encountered becomes [1], the next new
+    one becomes [2], and the bibliography is emitted in exactly that order, so
+    manuscript and list stay in sync.
+    """
+    full = doc.full_text(with_markers=False)
+    if not entries:
+        return "", []
+
+    parts = re.split(r"(?im)^\s*(?:#+\s*)?(?:references|bibliography|参考文献)\s*$",
+                     full, maxsplit=1)
+    body = parts[0]
+    if not _MARKER_GROUP.search(body):
+        return "", []
+
+    order: List[int] = []
+    mapping: Dict[int, int] = {}
+
+    def assign(old: int) -> int:
+        if old not in mapping:
+            order.append(old)
+            mapping[old] = len(order)
+        return mapping[old]
+
+    def repl(match: re.Match) -> str:
+        inner = match.group(1)
+        numbers = [int(n) for n in re.findall(r"\d+", inner)]
+        if not numbers:
+            return match.group(0)
+        new_numbers = [assign(n) for n in numbers]
+        if "-" in inner or "–" in inner:
+            return f"[{min(new_numbers)}-{max(new_numbers)}]"
+        return "[" + ", ".join(str(n) for n in new_numbers) + "]"
+
+    renumbered = _MARKER_GROUP.sub(repl, body)
+    changes = [{"old": old, "new": new} for old, new in mapping.items() if old != new]
+    return renumbered, changes
+
+
+def _render_manuscript(body: str, entries: List[Dict[str, Any]], style: str) -> str:
+    from common import deliverable as dv
+
+    lines = [body.strip(), "", "## References", ""]
+    for index, entry in enumerate(entries, start=1):
+        clone = dict(entry)
+        clone["index"] = index
+        lines.append(_format_entry(clone, style))
+        lines.append("")
+    return "\n".join(lines)
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -653,6 +710,28 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     )
     runner.note_change(f"audited {len(entries)} entries and {len(citations)} markers")
 
+    manuscript_text = ""
+    renumbering: List[Dict[str, Any]] = []
+    try:
+        body, renumbering = _renumber(doc, entries)
+        if body:
+            if renumbering:
+                # Entries must be emitted in first-appearance order, not by their
+                # old index, otherwise the list and the markers disagree.
+                position = {e["declared_index"]: i for i, e in enumerate(entries)}
+                ordered = sorted(entries, key=lambda e: position.get(e["declared_index"], 0))
+                manuscript_text = _render_manuscript(body, ordered, style)
+            else:
+                manuscript_text = _render_manuscript(body, entries, style)
+            runner.deliver(
+                "manuscript.md", manuscript_text,
+                kind="manuscript",
+                description="Editable manuscript with renumbered markers and a synchronised bibliography",
+            )
+            runner.info(f"renumbering changes: {len(renumbering)}")
+    except Exception as exc:
+        runner.info(f"manuscript deliverable skipped: {exc}")
+
     try:
         incomplete = [
             {"index": v.get("index"),
@@ -685,6 +764,7 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
             "detected_style": style,
             "entry_count": len(entries),
             "marker_count": len(citations),
+            "renumbering_changes": renumbering,
             "entries": entries,
             "in_text_citations": citations,
             "link_issues": issues,

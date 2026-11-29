@@ -59,22 +59,32 @@ description: "Manage references end to end: locate where citations are needed, r
 ## 调用方式
 
 ```bash
-# 平台把本 Skill 安装到 /skills/weekly-skill；输入在 /input，输出写到 /app/output
 python3 /skills/weekly-skill/src/reproduce.py
 ```
 
-运行后必须实际产出 `/app/output/result.json`。不要复制 `examples/` 下的示意输出充当结果。
+运行后在输出目录产出：
 
-可选环境变量：
+| 文件 | 内容 |
+|---|---|
+| `result.json` | 正文—文献表对账、编号问题、去重判据、字段完整性、GB/T 7714 与 APA 转换 |
+| `manuscript.md` | 可继续编辑的稿件：正文标记按首现顺序重排，文献表与正文保持同步 |
+| `references.md` | 同步后的文献表（GB/T 7714 风格）与缺字段条目清单 |
+| `references.bib` | 由解析字段生成的 BibTeX，缺失字段留空不编造 |
+| `citation-map.md` | 每条正文标记对到具体条目，未命中的标记单独列出 |
+
+编号重排是确定性操作：正文按首次出现顺序编号，重复标记合并，文献表按同一顺序
+输出；`result.json` 的 `renumbering_changes` 记录每一处 旧号→新号。若原稿已是连续
+编号，稿件原样保留，不做无谓改动。
+
+环境变量：
 
 | 变量 | 作用 |
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
-| `WORK_DIR` | 工作目录（默认 `/app/work`），回填译文等中间产物放这里 |
-| `BUNDLE_ROOT` | trace 中产物路径的相对基准（默认当前目录） |
+| `WORK_DIR` | 工作目录（默认 `/app/work`） |
+| `BUNDLE_ROOT` | trace 中产物路径的相对基准 |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
-| `SKILL_NAME` | 覆盖日志中的 Skill 名 |
 
 ## 自查方法
 

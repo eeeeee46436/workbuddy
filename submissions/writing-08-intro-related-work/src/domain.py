@@ -13,6 +13,8 @@ The skill does not invent citations. Missing support is reported as a gap.
 
 from __future__ import annotations
 
+import json
+
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -36,7 +38,10 @@ _IMPORTANCE = re.compile(
 )
 _LIMITATION = re.compile(
     r"\b(however|limitation|limited|suffer(?:s)? from|fail(?:s)? to|"
-    r"cannot|unable|remains unclear|lack(?:s)?|但|然而|局限|不足|未能)\b",
+    r"cannot|unable|remains? unclear|remain(?:s)? open|lack(?:s)?|"
+    r"largely unknown|few (?:studies|reports?)|not (?:been )?(?:resolved|reported)|"
+    r"to be (?:tested|determined)|unclear|unknown|"
+    r"但|然而|局限|不足|未能|尚不清楚|仍有待)\b",
     re.IGNORECASE,
 )
 # Contribution claims are usually enumerated ("First, we design ... Second, we
@@ -225,6 +230,190 @@ def _citation_coverage(group: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 # --------------------------------------------------------------------- pipeline
 
+def _render_introduction(background: List[Dict[str, Any]],
+                         grouped: List[Dict[str, Any]],
+                         gaps: List[Dict[str, Any]],
+                         contributions: List[Dict[str, Any]],
+                         coverage: Dict[str, Any]) -> str:
+    """Assemble a four-part introduction draft from evidenced material.
+
+    Every sentence keeps its page and block, and parts the paper does not supply
+    are marked as missing rather than written from general knowledge.
+    """
+    from common import deliverable as dv
+
+    parts: List[str] = []
+    parts.append("# Introduction and related work (draft)")
+    parts.append("Built from the manuscript's own statements. Each item carries the page "
+                 "and block it came from, so a reviewer can check it before accepting.")
+
+    parts.append("## 1 Background")
+    if background:
+        for item in background:
+            tag = ", ".join(item.get("tags") or []) or "background"
+            parts.append(f"- {item.get('text', '').strip()}  \n"
+                         f"  `p{item.get('page')}` · `{item.get('block_id')}` · `{tag}`")
+    else:
+        parts.append("_No background sentence was extracted; the paper may open directly "
+                     "with related work, or the introduction heading was not detected._")
+
+    parts.append("## 2 Related work, grouped by comparison dimension")
+    if grouped:
+        for group in grouped:
+            dimension = group.get("dimension") or "unclassified"
+            parts.append(f"### {dimension} ({group.get('count', len(group.get('items') or []))} works)")
+            for item in group.get("items") or []:
+                cites = ", ".join(item.get("citations") or []) or "no citation marker"
+                parts.append(f"- {item.get('text', '').strip()}  \n"
+                             f"  `p{item.get('page')}` · `{item.get('block_id')}` · {cites}")
+    else:
+        parts.append("_No related-work sentences were found under a related-work heading._")
+
+    parts.append("## 3 Research gap")
+    if gaps:
+        for gap in gaps:
+            parts.append(f"- {gap.get('statement', '').strip()}  \n"
+                         f"  `p{gap.get('page')}` · `{gap.get('block_id')}` · "
+                         f"citation: {'yes' if gap.get('has_citation') else 'no'}")
+    else:
+        parts.append("_No gap statement matched the limitation patterns; this section must be "
+                     "written by the author rather than inferred._")
+
+    parts.append("## 4 Contributions")
+    if contributions:
+        for item in contributions:
+            support = item.get("supported")
+            verdict = {True: "supported by body", False: "not found in body",
+                       None: "not checkable from text"}.get(support, "unknown")
+            parts.append(f"- {item.get('claim', '').strip()}  \n"
+                         f"  `p{item.get('page')}` · `{item.get('block_id')}` · {verdict}")
+    else:
+        parts.append("_No contribution sentence was detected._")
+
+    intro = (coverage or {}).get("introduction") or {}
+    if intro:
+        parts.append("## Citation coverage")
+        parts.append(f"- introduction: {intro.get('cited')}/{intro.get('sentences')} sentences "
+                     f"carry a citation (density {intro.get('density')})")
+
+    return "\n\n".join(parts) + "\n"
+
+
+def _agent_draft(runner: Any) -> str:
+    """Accept an author/agent-written introduction if one was supplied."""
+    import os as _os
+
+    for path in (_os.path.join(runner.work_root, "introduction.md"),
+                 _os.path.join(runner.work_root, "output", "introduction.md"),
+                 "introduction.md"):
+        if _os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    text = fh.read().strip()
+            except OSError:
+                continue
+            if text:
+                runner.info(f"using agent draft from {path}")
+                return text
+    return ""
+
+
+_SECTION_NAMES = {
+    "background": re.compile(r"背景|introduction|background|研究现状", re.I),
+    "related_work": re.compile(r"相关工作|related work|文献综述", re.I),
+    "research_gap": re.compile(r"空白|缺口|研究空白|research gap|remains open", re.I),
+    "contribution": re.compile(r"贡献|本文工作|contribution|we (?:propose|report|present)", re.I),
+}
+
+
+def _verify_draft(draft: str, source: str, gaps: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Check a manuscript, never write it.
+
+    An agent-authored introduction is accepted only if its four parts are present,
+    its citations resolve to the supplied material, and it introduces no number
+    that is absent from the source. This is verification, not generation.
+    """
+    from common import deliverable as dv
+
+    checks: List[Dict[str, Any]] = []
+    for name, pattern in _SECTION_NAMES.items():
+        found = bool(pattern.search(draft))
+        checks.append({"item": name, "passed": found,
+                       "note": "found" if found else "section not identified"})
+
+    known = set(m.group(0).strip() for m in _CITE.finditer(source or ""))
+    used = set(m.group(0).strip() for m in _CITE.finditer(draft))
+    unresolved = sorted(used - known)
+    checks.append({"item": "citation_resolution",
+                   "passed": not unresolved,
+                   "note": ("all markers found in source" if not unresolved else
+                            "unresolved markers: " + ", ".join(unresolved[:8]))})
+
+    src_numbers = set(re.findall(r"\d+(?:\.\d+)?", source or ""))
+    draft_numbers = set(re.findall(r"\d+(?:\.\d+)?", draft))
+    invented = sorted(n for n in draft_numbers - src_numbers
+                      if not (n.isdigit() and len(n) == 1 and int(n) <= 9))
+    checks.append({"item": "number_fidelity",
+                   "passed": not invented,
+                   "note": ("no new numbers" if not invented else
+                            "numbers absent from source: " + ", ".join(invented[:10]))})
+
+    gap_tokens = [g.get("statement", "")[:24] for g in gaps if g.get("statement")]
+    gap_hit = any(t and t in draft for t in gap_tokens)
+    checks.append({"item": "gap_from_evidence",
+                   "passed": gap_hit,
+                   "note": ("gap statement traceable to source" if gap_hit else
+                            "no extracted gap statement appears in the draft")})
+
+    passed = sum(1 for c in checks if c["passed"])
+    return {"checks": checks, "passed": passed, "total": len(checks),
+            "verdict": "complete" if passed == len(checks) else "needs_revision"}
+
+
+def _render_verification(verification: Dict[str, Any]) -> str:
+    from common import deliverable as dv
+
+    rows = [[c["item"], "PASS" if c["passed"] else "REVIEW", c["note"]]
+            for c in verification["checks"]]
+    table = dv.table_to_markdown(["检查项", "结果", "说明"], rows,
+                                 f"{verification['passed']}/{verification['total']} checks passed")
+    return "# Draft verification\n\n" + table + "\n"
+
+
+def _render_brief(meta: Dict[str, Any], title: str) -> str:
+    """Evidence bank for the writing agent. Not an answer and not a deliverable."""
+    from common import deliverable as dv
+
+    lines = [f"# Writing brief: {title}", "",
+             "This file is INPUT for the writing agent. Write the introduction yourself "
+             "from these evidenced statements, save it as /app/work/introduction.md, "
+             "then rerun with PHASE=finalize for verification.", ""]
+
+    lines += ["## Background and motivation", ""]
+    for item in meta.get("background_chain") or []:
+        lines.append(f"- {item.get('text')} (`p{item.get('page')}`, `{item.get('block_id')}`)")
+
+    lines += ["", "## Related work by comparison dimension", ""]
+    for group in meta.get("related_work") or []:
+        lines.append(f"### {group.get('dimension')}")
+        for item in group.get("items") or []:
+            cites = ", ".join(item.get("citations") or [])
+            lines.append(f"- {item.get('text')} (`p{item.get('page')}`) {cites}")
+
+    lines += ["", "## Research gaps (must be derived from cited work)", ""]
+    for gap in meta.get("research_gaps") or []:
+        lines.append(f"- {gap.get('statement')} (`p{gap.get('page')}`)")
+
+    lines += ["", "## Contribution claims (check against the body)", ""]
+    for item in meta.get("contributions") or []:
+        lines.append(f"- {item.get('claim')} (`p{item.get('page')}`)")
+
+    coverage = meta.get("citation_coverage") or {}
+    if coverage:
+        lines += ["", "## Citation coverage", "", json.dumps(coverage, ensure_ascii=False)]
+    return "\n".join(lines) + "\n"
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -315,6 +504,40 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
         f"citation density intro={coverage['introduction']['density']}"
     )
 
+    draft_verification: Dict[str, Any] = {}
+    try:
+        meta = {
+            "background_chain": background,
+            "related_work": grouped,
+            "research_gaps": gaps,
+            "contributions": contributions,
+            "citation_coverage": coverage,
+        }
+        runner.deliver(
+            "brief.md",
+            _render_brief(meta, doc.name),
+            kind="brief",
+            description="Evidence bank for the writing agent; explicitly not a finished answer",
+        )
+        draft = _agent_draft(runner)
+        if draft:
+            # The agent's own prose is the deliverable. Copy it verbatim rather
+            # than editing it: verification happens separately.
+            runner.deliver(
+                "introduction.md", draft if draft.endswith("\n") else draft + "\n",
+                kind="manuscript",
+                description="Agent-authored introduction, accepted verbatim",
+            )
+            draft_verification = _verify_draft(draft, doc.full_text(), gaps)
+            runner.deliver(
+                "verification.md", _render_verification(draft_verification),
+                kind="audit",
+                description="Section, citation and number checks on the agent's draft",
+            )
+            runner.info(f"draft verification: {draft_verification['verdict']}")
+    except Exception as exc:
+        runner.info(f"deliverables skipped: {exc}")
+
     return {
         "result": {
             "sections_found": {
@@ -327,6 +550,7 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
             "research_gaps": gaps,
             "contributions": contributions,
             "citation_coverage": coverage,
+            "draft_verification": draft_verification,
             "outline": structure.section_outline(doc),
         },
         "outline": structure.section_outline(doc),

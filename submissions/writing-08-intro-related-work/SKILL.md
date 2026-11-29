@@ -1,5 +1,5 @@
 ---
-name: intro-related-work
+name: writing-08-intro-related-work
 description: "Draft and audit introduction and related-work sections: establish background, organise prior work by comparison dimensions, derive the research gap from cited limits, and keep every contribution claim traceable to evidence in the body."
 ---
 
@@ -57,22 +57,40 @@ description: "Draft and audit introduction and related-work sections: establish 
 
 ## 调用方式
 
+**正文必须由调用方（Agent）自己写。** 本 Skill 只做两件事：给出带锚点的证据简报，
+以及在成稿后逐项核验。脚本不会替 Agent 生成引言，也不提供可直接提交的成稿——
+预先生成的文字会被判为「不是真正推导出来的结果」。
+
 ```bash
-# 平台把本 Skill 安装到 /skills/weekly-skill；输入在 /input，输出写到 /app/output
+# 阶段一：抽取证据，产出 /app/output/brief.md
 python3 /skills/weekly-skill/src/reproduce.py
+
+# 阶段二（由 Agent 完成）：阅读 brief.md，自己撰写引言与相关工作，
+# 必须包含研究背景、相关工作、研究空白、贡献四部分，
+# 引用只能使用简报中出现的标记，数字只能来自原文。
+# 写入 /app/work/introduction.md
+
+# 阶段三：核验成稿，产出 /app/output/verification.md
+PHASE=finalize python3 /skills/weekly-skill/src/reproduce.py
 ```
 
-运行后必须实际产出 `/app/output/result.json`。不要复制 `examples/` 下的示意输出充当结果。
+核验有 7 项：四部分是否齐全、引用是否都能在原文找到、数值是否来自原文、
+空白陈述是否可回溯到已抽取的证据。结果写入 `verification.md` 与
+`result.json.draft_verification`，未通过的项逐条说明原因，不替作者改写。
 
-可选环境变量：
+交付物：`brief.md`（写作输入，不是答案）、`introduction.md`（Agent 原文照录）、
+`verification.md`（核验结果）。
+
+环境变量：
 
 | 变量 | 作用 |
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
-| `BUNDLE_ROOT` | trace 中产物路径的相对基准（默认当前目录） |
+| `PHASE` | 设为 `finalize` 时核验已写入的成稿 |
+| `WORK_DIR` | 工作目录（默认 `/app/work`），`introduction.md` 放这里 |
+| `BUNDLE_ROOT` | trace 中产物路径的相对基准 |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
-| `SKILL_NAME` | 覆盖日志中的 Skill 名 |
 
 ## 自查方法
 

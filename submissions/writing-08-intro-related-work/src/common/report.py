@@ -170,6 +170,7 @@ class CaseRunner:
         self.trace = trace_recorder if trace_recorder is not None else trace_mod.NullTrace()
         self.started_at = now_iso()
         self._changes: List[str] = []
+        self._deliverables: List[Dict[str, Any]] = []
 
     # -- logging passthrough ---------------------------------------------
     def info(self, message: str) -> None:
@@ -177,6 +178,21 @@ class CaseRunner:
 
     def note_change(self, message: str) -> None:
         self._changes.append(message)
+
+    def deliver(self, filename: str, text: str, kind: str = "document",
+                description: str = "") -> None:
+        """Queue an editable deliverable to be written beside result.json.
+
+        Topics in this series ask for a usable artifact, not only a JSON answer,
+        so pipelines hand the finished document to the runner and it lands in the
+        output directory with a digest recorded in the result.
+        """
+        self._deliverables.append({
+            "filename": filename,
+            "text": text,
+            "kind": kind,
+            "description": description,
+        })
 
     # -- execution --------------------------------------------------------
     def execute(self, pipeline: Callable[[Dict[str, Any], "CaseRunner"], Dict[str, Any]]) -> Dict[str, Any]:
@@ -245,6 +261,7 @@ class CaseRunner:
 
         emitted.setdefault("skill", self.skill_name)
         emitted.setdefault("generated_at", now_iso())
+        self._materialize_deliverables(emitted)
         self._attach_self_assessment(emitted, started)
 
         out_path = os.path.join(self.out_root, "result.json")
@@ -265,6 +282,32 @@ class CaseRunner:
         self._emit_artifacts(out_path)
         self.log.close()
         return emitted
+
+    def _materialize_deliverables(self, emitted: Dict[str, Any]) -> None:
+        """Write queued artifacts and record them in the result."""
+        if not self._deliverables:
+            return
+        try:
+            from . import deliverable as deliverable_mod
+        except Exception:
+            return
+        records: List[Dict[str, Any]] = []
+        for item in self._deliverables:
+            record = deliverable_mod.write(
+                self.out_root, item["filename"], item["text"],
+                kind=item.get("kind", "document"),
+                description=item.get("description", ""),
+            )
+            records.append(record)
+            if record.get("written"):
+                self.info(
+                    f"deliverable {record['path']} ({record['bytes']}B, "
+                    f"{record['lines']} lines)"
+                )
+            else:
+                self.info(f"deliverable {record['path']} not written: {record.get('error')}")
+        if records:
+            emitted["deliverables"] = records
 
     def _attach_self_assessment(self, emitted: Dict[str, Any], started: float) -> None:
         """Measure the run and publish the evidence next to the result.

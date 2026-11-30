@@ -58,23 +58,34 @@ description: "Manage references end to end: locate where citations are needed, r
 
 ## 调用方式
 
+**稿件由调用方（Agent）改，本 Skill 负责对账与核验。** 脚本不会替你重写正文——
+预生成的稿件会被判为「不是真正推导出来的结果」。
+
 ```bash
+# 阶段一：解析稿件与文献表，产出 /app/output/citation-brief.md
 python3 /skills/weekly-skill/src/reproduce.py
+
+# 阶段二（由 Agent 完成）：按简报修改稿件——把引用放到真正需要支撑的句子后，
+# 按首现顺序编号，同步文献表；引用只能指向简报中存在的条目。
+# 写入 /app/work/manuscript.md
+
+# 阶段三：核验成稿，产出 /app/output/verification.md
+PHASE=finalize python3 /skills/weekly-skill/src/reproduce.py
 ```
 
-运行后在输出目录产出：
+核验 4 项：每个标记都能对到条目、编号按首现升序、没有从未被引用的条目、
+稿件含参考文献段。未通过项逐条说明，不替作者改写。
+
+交付物：
 
 | 文件 | 内容 |
 |---|---|
-| `result.json` | 正文—文献表对账、编号问题、去重判据、字段完整性、GB/T 7714 与 APA 转换 |
-| `manuscript.md` | 可继续编辑的稿件：正文标记按首现顺序重排，文献表与正文保持同步 |
-| `references.md` | 同步后的文献表（GB/T 7714 风格）与缺字段条目清单 |
-| `references.bib` | 由解析字段生成的 BibTeX，缺失字段留空不编造 |
-| `citation-map.md` | 每条正文标记对到具体条目，未命中的标记单独列出 |
-
-编号重排是确定性操作：正文按首次出现顺序编号，重复标记合并，文献表按同一顺序
-输出；`result.json` 的 `renumbering_changes` 记录每一处 旧号→新号。若原稿已是连续
-编号，稿件原样保留，不做无谓改动。
+| `citation-brief.md` | 编辑简报：可用条目、建议编号映射、待解决问题（**输入，不是答案**） |
+| `manuscript.md` | Agent 修改后的稿件，原文照录 |
+| `verification.md` | 上述 4 项核验结果 |
+| `references.md` | 由解析字段重建的文献表（GB/T 7714 风格） |
+| `references.bib` | BibTeX，缺失字段留空 |
+| `citation-map.md` | 每条正文标记对到条目，未命中的单独列出 |
 
 环境变量：
 
@@ -82,7 +93,8 @@ python3 /skills/weekly-skill/src/reproduce.py
 |---|---|
 | `CASE_PATH` | 指定 `case.json` 路径 |
 | `OUTPUT_DIR` | 指定输出目录（默认 `/app/output`） |
-| `WORK_DIR` | 工作目录（默认 `/app/work`） |
+| `PHASE` | 设为 `finalize` 时核验已写入的稿件 |
+| `WORK_DIR` | 工作目录（默认 `/app/work`），`manuscript.md` 放这里 |
 | `BUNDLE_ROOT` | trace 中产物路径的相对基准 |
 | `NO_TRACE` | 设为 `1` 跳过 trace 生成 |
 

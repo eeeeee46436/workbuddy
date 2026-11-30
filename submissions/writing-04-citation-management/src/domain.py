@@ -15,6 +15,9 @@ verdict carries a confidence, never a bare "valid".
 
 from __future__ import annotations
 
+import os
+import json
+
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -605,6 +608,97 @@ def _render_manuscript(body: str, entries: List[Dict[str, Any]], style: str) -> 
     return "\n".join(lines)
 
 
+def _agent_manuscript(runner: Any) -> str:
+    """A manuscript edited by the calling agent, if one was supplied."""
+    for path in (os.path.join(runner.work_root, "manuscript.md"),
+                 os.path.join(runner.work_root, "output", "manuscript.md"),
+                 "manuscript.md"):
+        if os.path.isfile(path):
+            try:
+                with open(path, "r", encoding="utf-8") as fh:
+                    text = fh.read().strip()
+            except OSError:
+                continue
+            if text:
+                runner.info(f"using agent manuscript from {path}")
+                return text
+    return ""
+
+
+def _verify_manuscript(text: str, entries: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Check an edited manuscript; never rewrite it."""
+    from common import deliverable as dv
+
+    declared = {e.get("declared_index") for e in entries if e.get("declared_index")}
+    used_order: List[int] = []
+    unresolved: List[int] = []
+    for match in _MARKER_GROUP.finditer(text):
+        for number in re.findall(r"\d+", match.group(1)):
+            value = int(number)
+            if value not in declared:
+                if value not in unresolved:
+                    unresolved.append(value)
+            elif value not in used_order:
+                used_order.append(value)
+
+    sequential = used_order == sorted(used_order)
+    uncited = sorted(n for n in declared if n not in used_order)
+
+    checks = [
+        {"item": "citation_resolution", "passed": not unresolved,
+         "note": ("every marker maps to an entry" if not unresolved
+                  else "markers without an entry: " + ", ".join(str(n) for n in unresolved[:10]))},
+        {"item": "numbering_order", "passed": sequential,
+         "note": ("first appearance is ascending" if sequential
+                  else "numbers appear out of order: " + " → ".join(str(n) for n in used_order[:12]))},
+        {"item": "entry_coverage", "passed": not uncited,
+         "note": ("every entry is cited" if not uncited
+                  else "entries never cited: " + ", ".join(str(n) for n in uncited[:10]))},
+        {"item": "bibliography_present", "passed": bool(re.search(
+            r"(?im)^\s*(?:#+\s*)?(?:references|bibliography|参考文献)\s*$", text)),
+         "note": "a bibliography section is present"},
+    ]
+    passed = sum(1 for c in checks if c["passed"])
+    return {"checks": checks, "passed": passed, "total": len(checks),
+            "verdict": "complete" if passed == len(checks) else "needs_revision"}
+
+
+def _render_verification_04(verification: Dict[str, Any]) -> str:
+    from common import deliverable as dv
+
+    rows = [[c["item"], "PASS" if c["passed"] else "REVIEW", c["note"]]
+            for c in verification["checks"]]
+    table = dv.table_to_markdown(["检查项", "结果", "说明"], rows,
+                                 f"{verification['passed']}/{verification['total']} checks passed")
+    return "# Manuscript verification\n\n" + table + "\n"
+
+
+def _render_brief(entries: List[Dict[str, Any]], citations: List[Dict[str, Any]],
+                  issues: List[Dict[str, Any]], renumbering: List[Dict[str, Any]]) -> str:
+    """Editing brief for the agent: what to fix, not the fixed text."""
+    lines = ["# Citation editing brief", "",
+             "Fix the manuscript yourself, then save it as /app/work/manuscript.md and "
+             "rerun with PHASE=finalize for verification. This file is input, not an answer.",
+             ""]
+    lines += ["## Entries available", ""]
+    for entry in entries[:60]:
+        lines.append(f"- [{entry.get('declared_index')}] {entry.get('authors')}. "
+                     f"{entry.get('title')}. {entry.get('journal') or ''} "
+                     f"{entry.get('year') or ''} {entry.get('volume') or ''}:{entry.get('pages') or ''}")
+    if renumbering:
+        lines += ["", "## Suggested renumbering (first appearance order)", ""]
+        for change in renumbering[:60]:
+            lines.append(f"- {change['old']} → {change['new']}")
+    if issues:
+        lines += ["", "## Issues to resolve", ""]
+        for issue in issues[:40]:
+            lines.append(f"- [{issue.get('type')}] {json.dumps(issue, ensure_ascii=False)[:200]}")
+    markers = [c.get("marker") or c.get("raw") for c in citations[:60] if c.get("marker") or c.get("raw")]
+    if markers:
+        lines += ["", "## In-text markers seen", "", ", ".join(str(m) for m in markers[:40])]
+    return "\n".join(lines) + "\n"
+
+
 def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     docs = materials.load_materials(case, runner.task_text)
     if not docs:
@@ -710,27 +804,32 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
     )
     runner.note_change(f"audited {len(entries)} entries and {len(citations)} markers")
 
-    manuscript_text = ""
     renumbering: List[Dict[str, Any]] = []
+    manuscript_verification: Dict[str, Any] = {}
     try:
-        body, renumbering = _renumber(doc, entries)
-        if body:
-            if renumbering:
-                # Entries must be emitted in first-appearance order, not by their
-                # old index, otherwise the list and the markers disagree.
-                position = {e["declared_index"]: i for i, e in enumerate(entries)}
-                ordered = sorted(entries, key=lambda e: position.get(e["declared_index"], 0))
-                manuscript_text = _render_manuscript(body, ordered, style)
-            else:
-                manuscript_text = _render_manuscript(body, entries, style)
+        _body, renumbering = _renumber(doc, entries)
+        runner.deliver(
+            "citation-brief.md", _render_brief(entries, citations, issues, renumbering),
+            kind="brief",
+            description="Editing brief for the agent; explicitly not a rewritten manuscript",
+        )
+        manuscript = _agent_manuscript(runner)
+        if manuscript:
+            # The agent's edited manuscript is the deliverable, copied verbatim.
             runner.deliver(
-                "manuscript.md", manuscript_text,
+                "manuscript.md", manuscript if manuscript.endswith("\n") else manuscript + "\n",
                 kind="manuscript",
-                description="Editable manuscript with renumbered markers and a synchronised bibliography",
+                description="Agent-edited manuscript, accepted verbatim",
             )
-            runner.info(f"renumbering changes: {len(renumbering)}")
+            manuscript_verification = _verify_manuscript(manuscript, entries)
+            runner.deliver(
+                "verification.md", _render_verification_04(manuscript_verification),
+                kind="audit",
+                description="Marker resolution, numbering order and entry coverage checks",
+            )
+            runner.info(f"manuscript verification: {manuscript_verification['verdict']}")
     except Exception as exc:
-        runner.info(f"manuscript deliverable skipped: {exc}")
+        runner.info(f"ERROR manuscript deliverables failed: {exc!r}")
 
     try:
         incomplete = [
@@ -757,7 +856,7 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
                 description="BibTeX generated from parsed fields only",
             )
     except Exception as exc:
-        runner.info(f"deliverables skipped: {exc}")
+        runner.info(f"ERROR deliverables failed: {exc!r}")
 
     return {
         "result": {
@@ -765,6 +864,7 @@ def run(case: Dict[str, Any], runner: Any) -> Dict[str, Any]:
             "entry_count": len(entries),
             "marker_count": len(citations),
             "renumbering_changes": renumbering,
+            "manuscript_verification": manuscript_verification,
             "entries": entries,
             "in_text_citations": citations,
             "link_issues": issues,
